@@ -1,7 +1,7 @@
 import TaskPlanner from "./TaskPlanner";
 
 const YearPlanPage = () => (
-  <TaskPlanner title="Monthly Objectives" storageKey="year" />
+  <TaskPlanner title="Yearly Goals" storageKey="year" />
 );
 
 export default YearPlanPage;

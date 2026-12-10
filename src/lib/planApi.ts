@@ -77,8 +77,19 @@ export const taskAPI = {
     userID: string;
     taskId: string;
     text: string;
+    description?: string;
   }): Promise<AllTasks> => {
     return handleRequest("/tasks/text", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  reorderTasks: async (payload: {
+    userID: string;
+    orderedIds: string[];
+  }): Promise<AllTasks[]> => {
+    return handleRequest("/tasks/reorder", {
       method: "PATCH",
       body: JSON.stringify(payload),
     });
