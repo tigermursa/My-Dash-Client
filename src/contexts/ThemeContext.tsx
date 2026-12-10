@@ -2,46 +2,66 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
+const DEFAULT_PRIMARY_COLOR = "#00bfff";
+
 type ThemeContextType = {
   theme: Theme;
   toggleTheme: () => void;
+  primaryColor: string;
+  setPrimaryColor: (color: string) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme | null>(null); // Start with null to wait for the theme load
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  const storedTheme = localStorage.getItem("theme");
+  if (storedTheme === "light" || storedTheme === "dark") {
+    return storedTheme;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
 
-  // Set theme from localStorage or system preference on initial load
-  useEffect(() => {
-    const storedTheme = localStorage.getItem("theme") as Theme | null;
-    if (storedTheme) {
-      setTheme(storedTheme); // If theme is stored in localStorage, use it
-    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      setTheme("dark"); // Default to dark theme if system prefers dark
-    } else {
-      setTheme("light"); // Otherwise, default to light theme
-    }
-  }, []);
+function getInitialPrimaryColor(): string {
+  if (typeof window === "undefined") return DEFAULT_PRIMARY_COLOR;
+  return localStorage.getItem("primaryColor") || DEFAULT_PRIMARY_COLOR;
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [primaryColor, setPrimaryColorState] = useState<string>(
+    getInitialPrimaryColor
+  );
 
   // Apply the theme class to <html> element and save to localStorage when theme changes
   useEffect(() => {
-    if (theme) {
-      document.documentElement.classList.remove("light", "dark");
-      document.documentElement.classList.add(theme);
-      localStorage.setItem("theme", theme);
-    }
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(theme);
+    localStorage.setItem("theme", theme);
   }, [theme]);
+
+  // Apply primary color CSS variable and save to localStorage when primaryColor changes
+  useEffect(() => {
+    document.documentElement.style.setProperty("--primary-color", primaryColor);
+    localStorage.setItem("primaryColor", primaryColor);
+  }, [primaryColor]);
 
   const toggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
   };
 
-  // Wait until the theme is loaded before rendering children
-  if (theme === null) return null;
+  const setPrimaryColor = (color: string) => {
+    setPrimaryColorState(color);
+    document.documentElement.style.setProperty("--primary-color", color);
+    localStorage.setItem("primaryColor", color);
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, toggleTheme, primaryColor, setPrimaryColor }}
+    >
       {children}
     </ThemeContext.Provider>
   );
