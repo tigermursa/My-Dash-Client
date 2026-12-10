@@ -11,7 +11,10 @@ import Page6 from "../FixedPages/Page6";
 import Settings from "../pages/Settings";
 import SignIn from "../components/auth/signin";
 import SignUp from "../components/auth/signup";
-import PrivateRoute from "./PrivateRoute";
+import PrivateRoute, { AdminRoute } from "./PrivateRoute";
+import PendingApproval from "../pages/PendingApproval";
+import AccountRejected from "../pages/AccountRejected";
+import AdminDashboard from "../pages/AdminDashboard";
 import Skills from "../FixedPages/Page7";
 import JobTracker from "../FixedPages/Page8";
 import BookList from "../FixedPages/Page9";
@@ -103,7 +106,23 @@ const router = createBrowserRouter([
         path: "/time",
         element: <Settings />,
       },
+      {
+        path: "/admin",
+        element: (
+          <AdminRoute>
+            <AdminDashboard />
+          </AdminRoute>
+        ),
+      },
     ],
+  },
+  {
+    path: "/pending-approval",
+    element: <PendingApproval />,
+  },
+  {
+    path: "/account-rejected",
+    element: <AccountRejected />,
   },
   {
     path: "/sign-in",

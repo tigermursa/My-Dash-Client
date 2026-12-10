@@ -1,24 +1,23 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { signoutUser } from "../../../../lib/authApi";
 
 export default function LogoutButton() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // Use TanStack mutation for signout
   const mutation = useMutation({
     mutationFn: signoutUser,
-    onSuccess: () => {
-      // Clear localStorage and cookies
+    onSettled: () => {
+      // Clear localStorage, cookies, and query cache
       localStorage.removeItem("userIdMydash");
       Cookies.remove("access_token");
+      queryClient.clear();
 
       // Redirect to login page
       navigate("/sign-in");
-    },
-    onError: () => {
-      console.error("Error signing out");
     },
   });
 

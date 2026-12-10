@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FaChrome, FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { signinUser, signupUser } from "../../lib/authApi";
 import { responseType } from "../../types/AuthTypes";
 import { toast } from "react-toastify";
@@ -10,18 +11,19 @@ interface AuthFormProps {
 }
 
 export default function AuthForm({ type }: AuthFormProps) {
-  // Pre-fill credentials for tester on sign-in
+  // Pre-fill public demo credentials on sign-in
   const [email, setEmail] = useState(
-    type === "sign-in" ? "testuser@example.com" : ""
+    type === "sign-in" ? "test-dash@gmail.com" : ""
   );
   const [password, setPassword] = useState(
-    type === "sign-in" ? "Password123@" : ""
+    type === "sign-in" ? "test@A123" : ""
   );
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,9 +51,16 @@ export default function AuthForm({ type }: AuthFormProps) {
 
       if (response && response._id) {
         localStorage.setItem("userIdMydash", response._id);
+        await queryClient.invalidateQueries({ queryKey: ["user"] });
       }
 
-      navigate("/");
+      if (response?.status === "pending") {
+        navigate("/pending-approval", { replace: true });
+      } else if (response?.status === "rejected") {
+        navigate("/account-rejected", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error(error);

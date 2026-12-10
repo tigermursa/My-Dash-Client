@@ -107,6 +107,29 @@ export default function Sidebar() {
               )}
             </div>
           ))}
+
+          {user?.role === "admin" && (
+            <div className="mt-4">
+              <hr className="my-3 border-gray-300 dark:border-gray-600" />
+              <h2 className="px-2 text-gray-500 dark:text-gray-400 text-xs uppercase font-semibold tracking-wide">
+                Admin
+              </h2>
+              <Link
+                to="/admin"
+                className={`mt-1 group flex items-center px-2 py-2 text-base leading-6 font-medium rounded-md transition-colors duration-200 ${
+                  pathname === "/admin"
+                    ? "bg-gray-100 dark:bg-gray-200 dark:bg-opacity-10 text-gray-900 dark:text-white"
+                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <Icon
+                  icon="mdi:shield-account-outline"
+                  className="mr-4 h-6 w-6 text-primary_one dark:text-primary_one"
+                />
+                <p>Admin Panel</p>
+              </Link>
+            </div>
+          )}
         </nav>
         {/* user info */}
         <div className="p-4 flex items-center space-x-4 border-t border-gray-600">
@@ -125,7 +148,7 @@ export default function Sidebar() {
               />
             )}
 
-            {user?.role && (
+            {user?.role === "admin" && (
               <span className="absolute -top-3 left-4 rotate-12">
                 <Icon
                   icon="lucide:crown"
@@ -137,10 +160,15 @@ export default function Sidebar() {
 
           <div className="flex items-center space-x-2 truncate ">
             {user ? (
-              <div className="flex flex-col items-center gap-1">
+              <div className="flex flex-col items-start gap-0.5">
                 <span className="text-base truncate font-semibold text-gray-900 dark:text-white ">
                   {user?.username}
                 </span>
+                {user?.role === "demo" && (
+                  <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                    Demo Mode
+                  </span>
+                )}
               </div>
             ) : (
               <span className="text-xl truncate font-semibold text-gray-900 dark:text-white">

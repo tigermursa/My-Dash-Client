@@ -17,6 +17,7 @@ async function apiRequest<T>(
   const url = `${BASE_URL}${endpoint}`;
   const response = await fetch(url, {
     method,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
