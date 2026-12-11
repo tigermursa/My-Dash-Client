@@ -32,10 +32,15 @@ const apiRequest = async <T>(
 };
 
 // Job API functions
-export const fetchJobs = async (userID: string): Promise<JobApplication[]> => {
-  return apiRequest<JobResponseGet>(`/get-job-applications/${userID}`).then(
-    (response) => response.jobApplications || []
+export const fetchJobs = async (
+  userID: string,
+  page = 1,
+  limit = 1000,
+): Promise<JobApplication[]> => {
+  const response = await apiRequest<JobResponseGet>(
+    `/get-job-applications/${userID}?page=${page}&limit=${limit}`
   );
+  return response.jobApplications || [];
 };
 
 export const getJobById = async (
@@ -44,7 +49,7 @@ export const getJobById = async (
 ): Promise<JobApplication> => {
   return apiRequest<JobResponse>(
     `/get-job-application/${userID}/${jobId}`
-  ).then((response) => response.job!);
+  ).then((response) => response.jobApplication!);
 };
 
 export const createJob = async (
@@ -55,7 +60,7 @@ export const createJob = async (
     body: JSON.stringify(payload),
     headers: { "Content-Type": "application/json" },
   });
-  return response.job!;
+  return response.jobApplication!;
 };
 
 export const updateJob = async (
@@ -67,7 +72,7 @@ export const updateJob = async (
     body: JSON.stringify(payload),
     headers: { "Content-Type": "application/json" },
   });
-  return response.job!;
+  return response.jobApplication!;
 };
 
 export const deleteJob = async (
@@ -79,5 +84,5 @@ export const deleteJob = async (
     body: JSON.stringify({ userID }),
     headers: { "Content-Type": "application/json" },
   });
-  return response.success;
+  return response.success ?? true;
 };

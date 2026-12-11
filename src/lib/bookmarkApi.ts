@@ -28,26 +28,50 @@ async function apiRequest<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`API request failed: ${response.statusText}`);
+    let message = `API request failed: ${response.statusText}`;
+    try {
+      const errorData = await response.json();
+      if (errorData?.message) message = errorData.message;
+    } catch {
+      /* keep default message */
+    }
+    throw new Error(message);
   }
 
   return response.json() as Promise<T>;
 }
 
 // API functions
-export const getAllBookmarks = (userId: string): Promise<Bookmark[]> => {
-  return apiRequest<Bookmark[]>(`/get/${userId}`, "GET");
+export const getAllBookmarks = async (
+  userId: string
+): Promise<Bookmark[]> => {
+  // BE envelope is { message, bookmarks } (family B)
+  const response = await apiRequest<{
+    message: string;
+    bookmarks: Bookmark[];
+  }>(`/get/${userId}`, "GET");
+  return response.bookmarks || [];
 };
 
-export const createBookmark = (bookmark: CreateBookmark): Promise<Bookmark> => {
-  return apiRequest<Bookmark>("/create", "POST", bookmark);
+export const createBookmark = async (
+  bookmark: CreateBookmark
+): Promise<Bookmark> => {
+  const response = await apiRequest<{
+    message: string;
+    bookmark: Bookmark;
+  }>("/create", "POST", bookmark);
+  return response.bookmark;
 };
 
-export const updateBookmark = (
+export const updateBookmark = async (
   id: string,
   bookmark: CreateBookmark
 ): Promise<Bookmark> => {
-  return apiRequest<Bookmark>(`/update/${id}`, "PUT", bookmark);
+  const response = await apiRequest<{
+    message: string;
+    bookmark: Bookmark;
+  }>(`/update/${id}`, "PUT", bookmark);
+  return response.bookmark;
 };
 
 export const deleteBookmark = (id: string, userId: string): Promise<void> => {

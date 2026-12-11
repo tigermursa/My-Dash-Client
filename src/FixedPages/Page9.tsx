@@ -51,13 +51,19 @@ const BookList = () => {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-8 dark:bg-gray-900relative">
-      {/* Add Book Button */}
-      <div className="flex justify-end mb-8">
+    <div className="min-h-full p-4 md:p-8 mt-16 md:mt-8 lg:mt-0">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+        <div>
+          <h1 className="ds-page-title">Book Library</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            Track your reading goals and daily page targets.
+          </p>
+        </div>
         <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="flex items-center gap-2 px-6 py-3 bg-primary_one text-primarydarkbg rounded-lg hover:bg-primary_one transition-colors"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="ds-btn-primary px-6 py-3"
           onClick={() => setShowModal(true)}
         >
           <Icon icon="mdi:plus" className="text-xl" />
@@ -169,7 +175,7 @@ const BookList = () => {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center p-8 text-primary_one/50"
+            className="text-center p-8 text-gray-400 dark:text-gray-500 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700"
           >
             <Icon icon="mdi:bookshelf" className="text-4xl mb-4 mx-auto" />
             <p>No books added yet</p>
@@ -182,7 +188,7 @@ const BookList = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 50 }}
               layout
-              className="group mb-4 p-4 rounded-xl bg-primarydarkbg/80 backdrop-blur-sm border border-primary_one hover:border-primary_one transition-colors"
+              className="ds-card-hover group mb-4 p-4 rounded-2xl bg-gradient-to-r from-primarydarkbg to-primarydarkbg/85 backdrop-blur-sm border border-primary_one/60 shadow-panel transition-all"
             >
               <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
                 <div className="flex items-center gap-3">

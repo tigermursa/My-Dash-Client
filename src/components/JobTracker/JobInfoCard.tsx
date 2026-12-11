@@ -1,4 +1,3 @@
-// JobInfoCard.tsx
 import React from "react";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
@@ -6,6 +5,8 @@ import {
   JobApplication,
   ApplicationStatus,
   InterestLevel,
+  APPLICATION_STATUSES,
+  getStatusLabel,
 } from "../../types/JobsTypes";
 import { fadeIn } from "../../utils/motions";
 
@@ -13,108 +14,151 @@ interface JobInfoCardProps {
   job: JobApplication;
   onEdit: (job: JobApplication) => void;
   onDelete: (jobId: string) => void;
+  onView: (job: JobApplication) => void;
+  onStatusChange: (job: JobApplication, status: ApplicationStatus) => void;
 }
 
-const JobInfoCard: React.FC<JobInfoCardProps> = ({ job, onEdit, onDelete }) => {
-  // Render stars based on the interest level
-  const renderInterestStars = (level: InterestLevel) =>
+export const getStatusColor = (status: ApplicationStatus) => {
+  switch (status) {
+    case "rejected":
+      return "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200";
+    case "interview":
+      return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200";
+    case "offer":
+      return "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200";
+    case "no_response":
+      return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200";
+    default:
+      return "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200";
+  }
+};
+
+/** Format an ISO/date string as e.g. "12 Dec 2026" from its YYYY-MM-DD part (no TZ shift). */
+export const formatAppliedDate = (value?: string): string => {
+  if (!value) return "—";
+  const [y, m, d] = value.slice(0, 10).split("-").map(Number);
+  const MONTHS = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  if (!y || !m || !d || m < 1 || m > 12) return value;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+
+const JobInfoCard: React.FC<JobInfoCardProps> = ({
+  job,
+  onEdit,
+  onDelete,
+  onView,
+  onStatusChange,
+}) => {
+  const renderInterestStars = (level?: InterestLevel) =>
     Array.from({ length: 5 }).map((_, i) => (
       <Icon
         key={i}
-        icon={i < level ? "mdi:star" : "mdi:star-outline"}
-        className={`text-lg ${i < level ? "text-yellow-400" : "text-gray-300"}`}
+        icon={i < (level ?? 0) ? "mdi:star" : "mdi:star-outline"}
+        className={`text-base ${i < (level ?? 0) ? "text-yellow-400" : "text-gray-300 dark:text-gray-600"}`}
       />
     ));
 
-  // Choose a color based on the application status
-  const getStatusColor = (status: ApplicationStatus) => {
-    switch (status) {
-      case "rejected":
-        return "bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100";
-      case "interview":
-        return "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100";
-      case "offer":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100";
-      case "no_response":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100";
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300";
-    }
-  };
-
   return (
     <motion.div
-      variants={fadeIn("up", 0.2)}
-      className="bg-white dark:bg-gray-800/25 p-6 rounded-xl shadow-xl border border-primary_one/20 relative"
+      layout
+      variants={fadeIn("up", 0.1)}
+      className="group bg-white dark:bg-gray-800/80 p-5 rounded-2xl shadow-sm hover:shadow-md border border-gray-200 dark:border-gray-700 hover:border-primary_one/50 transition-all flex flex-col"
     >
-      <div className="absolute top-2 right-2 flex gap-2">
+      <div className="flex justify-between items-start gap-2">
         <button
-          onClick={() => onEdit(job)}
-          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+          onClick={() => onView(job)}
+          className="text-left min-w-0"
+          title="View details"
         >
-          <Icon
-            icon="mdi:pencil"
-            className="text-gray-600 dark:text-gray-300"
-          />
-        </button>
-        <button
-          onClick={() => onDelete(job._id!)}
-          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-        >
-          <Icon icon="mdi:trash" className="text-red-500" />
-        </button>
-      </div>
-
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <h2 className="text-xl font-semibold dark:text-primary_one">
+          <h2 className="text-lg font-bold dark:text-gray-100 truncate group-hover:text-primary_one transition-colors">
             {job?.company}
           </h2>
-          <p className="text-gray-600 dark:text-gray-300">{job?.position}</p>
-          <span
-            className={`inline-block mt-2 text-sm px-3 py-1 rounded-full ${getStatusColor(
-              job?.status
-            )}`}
+          <p className="text-gray-600 dark:text-gray-300 truncate">
+            {job?.position}
+          </p>
+        </button>
+        <div className="flex gap-1 shrink-0">
+          <button
+            onClick={() => onEdit(job)}
+            aria-label={`Edit ${job?.company} application`}
+            className="p-1.5 rounded-lg text-gray-400 hover:text-primary_one hover:bg-primary_one/10 transition-colors"
           >
-            {job?.status.replace("_", " ")}
-          </span>
+            <Icon icon="mdi:pencil" className="text-lg" />
+          </button>
+          <button
+            onClick={() => job._id && onDelete(job._id)}
+            aria-label={`Delete ${job?.company} application`}
+            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          >
+            <Icon icon="mdi:trash" className="text-lg" />
+          </button>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Icon icon="mdi:map-marker" className="text-gray-500" />
-          <span className="dark:text-gray-300">{job?.location}</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Icon icon="mdi:source-branch" className="text-gray-500" />
-          <span className="dark:text-gray-300">{job?.source}</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Icon icon="mdi:clock" className="text-gray-500" />
-          <span className="dark:text-gray-300">
-            Applied: {new Date(job?.appliedDate).toLocaleDateString()}
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        <span
+          className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${getStatusColor(job?.status)}`}
+        >
+          {getStatusLabel(job?.status)}
+        </span>
+        {job?.type && (
+          <span className="text-xs px-2.5 py-1 bg-primary_one/10 text-primary_one rounded-full capitalize">
+            {job.type}
           </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Icon icon="mdi:heart" className="text-gray-500" />
-          <div className="flex">{renderInterestStars(job?.interest)}</div>
-        </div>
-
-        {job?.salary && (
-          <div className="flex items-center gap-2">
-            <Icon icon="mdi:cash" className="text-gray-500" />
-            <span className="dark:text-gray-300">{job?.salary}</span>
-          </div>
+        )}
+        {job?.easyApply && (
+          <span className="text-xs px-2.5 py-1 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 rounded-full inline-flex items-center gap-1">
+            <Icon icon="mdi:lightning-bolt-outline" /> Easy Apply
+          </span>
         )}
       </div>
 
-      <span className="absolute bottom-2 right-2 px-3 py-1 bg-primary_one/10 text-primary_one dark:bg-primary_one/20 dark:text-primary_one rounded-full text-sm">
-        {job?.type.charAt(0).toUpperCase() + job?.type.slice(1)}
-      </span>
+      <div className="space-y-1.5 mt-3 text-sm flex-1">
+        {job?.location && (
+          <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+            <Icon icon="mdi:map-marker" className="text-gray-400 shrink-0" />
+            <span className="truncate">{job.location}</span>
+          </div>
+        )}
+        <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+          <Icon icon="mdi:clock-outline" className="text-gray-400 shrink-0" />
+          <span>Applied: {formatAppliedDate(job?.appliedDate)}</span>
+        </div>
+        {job?.salary && (
+          <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+            <Icon icon="mdi:cash" className="text-gray-400 shrink-0" />
+            <span className="truncate">{job.salary}</span>
+          </div>
+        )}
+        {job?.skills && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
+            {job.skills}
+          </p>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+        <div className="flex" title={`Interest: ${job?.interest ?? 0}/5`}>
+          {renderInterestStars(job?.interest)}
+        </div>
+        <select
+          value={job?.status}
+          aria-label={`Change status for ${job?.company}`}
+          onChange={(e) =>
+            onStatusChange(job, e.target.value as ApplicationStatus)
+          }
+          className="text-xs font-medium px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 outline-none cursor-pointer focus:border-primary_one"
+        >
+          {APPLICATION_STATUSES.filter((s) => s.value !== "all").map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </div>
     </motion.div>
   );
 };

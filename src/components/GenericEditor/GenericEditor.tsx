@@ -81,10 +81,10 @@ const GenericEditor: React.FC<GenericEditorProps> = ({
   const handleClear = () => clearMutation.mutate();
 
   return (
-    <div className="flex flex-col items-center justify-center h-full bg-gray-100 lg:rounded-3xl overflow-hidden mt-16 md:mt-10 lg:mt-0 ">
-      <div className="w-full h-full bg-white dark:bg-gray-950 shadow-lg  relative">
-        <div className="flex justify-start items-center px-4 pt-2">
-          <h2 className="text-sm font-bold text-gray-950 dark:text-white flex items-center me-2">
+    <div className="flex flex-col items-center justify-center h-full lg:rounded-3xl overflow-hidden mt-16 md:mt-10 lg:mt-0">
+      <div className="w-full h-full bg-white dark:bg-gray-950 shadow-panel relative flex flex-col">
+        <div className="flex justify-start items-center px-4 py-2.5 border-b border-gray-200 dark:border-gray-700/70 bg-white/80 dark:bg-gray-900/60 backdrop-blur-sm">
+          <h2 className="text-base font-bold text-gray-950 dark:text-white flex items-center me-2 gap-1.5">
             <Icon
               icon={icon}
               className="text-2xl text-gray-800 dark:text-gray-100"

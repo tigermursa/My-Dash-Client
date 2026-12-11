@@ -109,7 +109,7 @@ export default function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+          <h1 className="ds-page-title">
             Admin Dashboard
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -230,7 +230,7 @@ export default function AdminDashboard() {
             return (
               <div
                 key={u._id}
-                className="p-5 rounded-2xl bg-white dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700/80 shadow-sm flex flex-col justify-between gap-4"
+                className="ds-card ds-card-hover p-5 flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5">
                   {u.profileImage ? (

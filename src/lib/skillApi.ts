@@ -33,18 +33,10 @@ const apiRequest = async <T>(
 
 // Skill API functions (GET)
 export const fetchSkills = async (userID: string): Promise<Skill[]> => {
-  return apiRequest<{ message: string; skills: Skill[] }>(
+  const response = await apiRequest<{ message: string; skills: Skill[] }>(
     `/get-skills/${userID}`
-  ).then((response) =>
-    response.skills.map((skill) => ({
-      ...skill,
-      category: skill.category as
-        | "frontend"
-        | "backend"
-        | "tool"
-        | "plan-to-learn",
-    }))
   );
+  return response.skills;
 };
 
 //(CREATE)
@@ -82,5 +74,18 @@ export const deleteSkill = async (
     body: JSON.stringify({ userID }),
     headers: { "Content-Type": "application/json" },
   });
-  return response.success;
+  return response.success ?? true;
+};
+
+// Persist the manually chosen learning sequence (drag & drop)
+export const reorderSkills = async (
+  userID: string,
+  orderedIds: string[]
+): Promise<Skill[]> => {
+  const response = await apiRequest<SkillResponse>(`/reorder`, {
+    method: "PUT",
+    body: JSON.stringify({ userID, orderedIds }),
+    headers: { "Content-Type": "application/json" },
+  });
+  return response.skills ?? [];
 };

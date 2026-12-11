@@ -24,6 +24,27 @@ function getInitialTheme(): Theme {
     : "light";
 }
 
+export function hexToRgbChannels(hex: string): string {
+  const clean = hex.trim().replace("#", "");
+  const full =
+    clean.length === 3
+      ? clean.split("").map((c) => c + c).join("")
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return "0 191 255";
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `${r} ${g} ${b}`;
+}
+
+function applyPrimaryColorVars(color: string): void {
+  document.documentElement.style.setProperty("--primary-color", color);
+  document.documentElement.style.setProperty(
+    "--primary-color-rgb",
+    hexToRgbChannels(color),
+  );
+}
+
 function getInitialPrimaryColor(): string {
   if (typeof window === "undefined") return DEFAULT_PRIMARY_COLOR;
   return localStorage.getItem("primaryColor") || DEFAULT_PRIMARY_COLOR;
@@ -44,7 +65,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // Apply primary color CSS variable and save to localStorage when primaryColor changes
   useEffect(() => {
-    document.documentElement.style.setProperty("--primary-color", primaryColor);
+    applyPrimaryColorVars(primaryColor);
     localStorage.setItem("primaryColor", primaryColor);
   }, [primaryColor]);
 
@@ -54,7 +75,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setPrimaryColor = (color: string) => {
     setPrimaryColorState(color);
-    document.documentElement.style.setProperty("--primary-color", color);
+    applyPrimaryColorVars(color);
     localStorage.setItem("primaryColor", color);
   };
 

@@ -57,7 +57,9 @@ const Settings = () => {
     );
   }
 
-  const navItems: NavItem[] = data?.data || [];
+  const navItems: NavItem[] = (data?.data || []).filter(
+    (item) => item.name !== "My Duty",
+  );
 
   const openModal = (item: NavItem) => {
     setSelectedNavItem(item);
@@ -65,7 +67,7 @@ const Settings = () => {
   };
 
   return (
-    <div className=" bg-gray-50 dark:bg-gray-900  text-gray-800 dark:text-gray-100  mt-20 md:mt-18 lg:mt-0  h-full overflow-scroll">
+    <div className="text-gray-800 dark:text-gray-100 mt-20 md:mt-18 lg:mt-0 h-full overflow-y-auto ds-scroll p-4 sm:p-6">
       <div className=" flex justify-between items-center ">
         <div className="flex items-center">
           <h1 className="p-2 text-xl font-semibold flex items-center gap-1">
@@ -82,10 +84,10 @@ const Settings = () => {
       </div>
 
       <div className=" bg-gray-50 dark:bg-gray-900 mt-3">
-        <div className="lg:rounded-3xl md:border  border-gray-600 overflow-hidden">
+        <div className="ds-card overflow-hidden">
           <table className="min-w-full table-auto text-sm">
             <thead>
-              <tr className="bg-gray-200 dark:bg-gray-700">
+              <tr className="bg-gradient-to-r from-primary_one/15 to-primary_one/5 dark:from-primary_one/20 dark:to-transparent text-gray-700 dark:text-gray-200">
                 <th className="px-6 py-3 text-left">ID</th>
                 <th className="px-6 py-3 text-left">Name</th>
                 <th className="px-6 py-3 text-left">Group</th>

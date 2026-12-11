@@ -5,18 +5,13 @@ import Cookies from "js-cookie";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import useAuth from "../hooks/useAuth";
-import { signoutUser } from "../lib/authApi";
-
-const DEMO_EMAIL = "test-dash@gmail.com";
-const DEMO_PASSWORD = "test@A123";
+import { signoutUser, demoLoginUser } from "../lib/authApi";
 
 export default function PendingApproval() {
   const { user, refetch } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [copiedField, setCopiedField] = useState<"email" | "password" | null>(
-    null
-  );
+  const [demoLoading, setDemoLoading] = useState(false);
 
   useEffect(() => {
     if (user?.status === "approved") {
@@ -36,16 +31,23 @@ export default function PendingApproval() {
     },
   });
 
-  const handleCopy = async (value: string, field: "email" | "password") => {
+  const handleDemoLogin = async () => {
+    setDemoLoading(true);
     try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      toast.success(
-        `${field === "email" ? "Email" : "Password"} copied to clipboard`
+      const user = await demoLoginUser();
+      toast.success("Welcome to the demo account!");
+      if (user?._id) {
+        localStorage.setItem("userIdMydash", user._id);
+        await queryClient.invalidateQueries({ queryKey: ["user"] });
+      }
+      navigate("/", { replace: true });
+    } catch (err) {
+      console.error(err);
+      toast.error(
+        err instanceof Error ? err.message : "Demo login is unavailable."
       );
-      setTimeout(() => setCopiedField(null), 2000);
-    } catch {
-      toast.error("Failed to copy");
+    } finally {
+      setDemoLoading(false);
     }
   };
 
@@ -111,61 +113,18 @@ export default function PendingApproval() {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Want to try the app while waiting? Use these public demo credentials
-            (demo workspace is shared and isolated from private user accounts):
+            Want to try the app while waiting? Open the shared demo workspace instead — it is isolated from private user accounts:
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wider text-gray-400">
-                  Email
-                </p>
-                <p className="text-xs font-mono font-medium text-gray-800 dark:text-gray-200 truncate">
-                  {DEMO_EMAIL}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy(DEMO_EMAIL, "email")}
-                className="ml-2 p-1.5 rounded-lg text-gray-500 hover:text-primary_one hover:bg-primary_one/10 transition-colors"
-                aria-label="Copy demo email"
-              >
-                <Icon
-                  icon={
-                    copiedField === "email" ? "mdi:check" : "mdi:content-copy"
-                  }
-                  className="text-base"
-                />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wider text-gray-400">
-                  Password
-                </p>
-                <p className="text-xs font-mono font-medium text-gray-800 dark:text-gray-200 truncate">
-                  {DEMO_PASSWORD}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy(DEMO_PASSWORD, "password")}
-                className="ml-2 p-1.5 rounded-lg text-gray-500 hover:text-primary_one hover:bg-primary_one/10 transition-colors"
-                aria-label="Copy demo password"
-              >
-                <Icon
-                  icon={
-                    copiedField === "password"
-                      ? "mdi:check"
-                      : "mdi:content-copy"
-                  }
-                  className="text-base"
-                />
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            disabled={demoLoading}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary_one text-white text-sm font-semibold hover:bg-primary_one/90 transition-colors disabled:opacity-50"
+          >
+            <Icon icon={demoLoading ? "mdi:loading" : "mdi:play-circle-outline"} className={demoLoading ? "animate-spin" : ""} />
+            {demoLoading ? "Opening demo…" : "Explore Demo Account"}
+          </button>
         </div>
 
         {/* Actions */}

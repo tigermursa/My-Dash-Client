@@ -1,7 +1,7 @@
 import "./Loader.css";
 const Loader = () => {
   return (
-    <div className="bg-none bg-gray-900 h-screen flex justify-center items-center">
+    <div className="flex min-h-[40vh] items-center justify-center">
       <div className="loader">
         <div className="circle">
           <div className="dot"></div>

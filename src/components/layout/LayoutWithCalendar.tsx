@@ -74,7 +74,7 @@ const LayoutWithCalendar: React.FC<LayoutWithCalendarProps> = ({
   );
 
   return (
-    <div className="flex flex-col sm:flex-row h-full dark:bg-gray-900 mt-20 md:mt-10 lg:mt-0">
+    <div className="flex flex-col sm:flex-row h-full mt-20 md:mt-10 lg:mt-0">
       {/* Main Content Section */}
       <div className="w-full sm:w-[70%] lg:w-[65%] xl:w-[70%] h-full mx-auto">
         <div className="h-full overflow-y-auto scrollbar-none">{children}</div>
@@ -106,7 +106,7 @@ const LayoutWithCalendar: React.FC<LayoutWithCalendarProps> = ({
                     {items.map(({ event, parsedDate, daysLeft }) => (
                       <div
                         key={event._id}
-                        className="bg-white dark:bg-gray-800/70 p-3.5 border border-gray-200 dark:border-gray-700 hover:border-primary_one dark:hover:border-primary_one rounded-xl shadow-sm transition-all duration-200"
+                        className="ds-card ds-card-hover p-3.5 transition-all duration-200"
                       >
                         <div className="flex flex-col">
                           <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate mb-1.5">

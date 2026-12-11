@@ -25,26 +25,50 @@ async function apiRequest<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`API request failed: ${response.statusText}`);
+    let message = `API request failed: ${response.statusText}`;
+    try {
+      const errorData = await response.json();
+      if (errorData?.message) message = errorData.message;
+    } catch {
+      /* keep default message */
+    }
+    throw new Error(message);
   }
 
   return response.json() as Promise<T>;
 }
 
 // API functions
-export const getAllProjects = (userId: string): Promise<Project[]> => {
-  return apiRequest<Project[]>(`/get/${userId}`, "GET");
+export const getAllProjects = async (userId: string): Promise<Project[]> => {
+  // BE envelope is { message, projects } (family B)
+  const response = await apiRequest<{ message: string; projects: Project[] }>(
+    `/get/${userId}`,
+    "GET"
+  );
+  return response.projects || [];
 };
 
-export const createProject = (project: CreateProject): Promise<Project> => {
-  return apiRequest<Project>("/create", "POST", project);
+export const createProject = async (
+  project: CreateProject
+): Promise<Project> => {
+  const response = await apiRequest<{ message: string; project: Project }>(
+    "/create",
+    "POST",
+    project
+  );
+  return response.project;
 };
 
-export const updateProject = (
+export const updateProject = async (
   id: string,
   project: CreateProject
 ): Promise<Project> => {
-  return apiRequest<Project>(`/update/${id}`, "PUT", project);
+  const response = await apiRequest<{ message: string; project: Project }>(
+    `/update/${id}`,
+    "PUT",
+    project
+  );
+  return response.project;
 };
 
 export const deleteProject = (id: string, userId: string): Promise<void> => {

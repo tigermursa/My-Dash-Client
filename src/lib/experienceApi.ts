@@ -34,8 +34,15 @@ async function apiRequest<T>(
 
 // API functions
 
-export const getAllExperiences = (userId: string): Promise<Experience[]> => {
-  return apiRequest<Experience[]>(`/get/${userId}`, "GET");
+export interface ExperienceListResponse {
+  message: string;
+  experiences: Experience[];
+}
+
+export const getAllExperiences = (
+  userId: string
+): Promise<ExperienceListResponse> => {
+  return apiRequest<ExperienceListResponse>(`/get/${userId}`, "GET");
 };
 
 export const createExperience = (
@@ -58,7 +65,7 @@ export const deleteExperience = (id: string, userId: string): Promise<void> => {
 // React Query hooks
 
 export const useGetAllExperiences = (userId: string) => {
-  return useQuery<Experience[], Error>({
+  return useQuery<ExperienceListResponse, Error>({
     queryKey: ["experiences", userId],
     queryFn: () => getAllExperiences(userId),
     enabled: !!userId, // Only fetch when a userId is provided

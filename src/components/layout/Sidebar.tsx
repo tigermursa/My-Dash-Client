@@ -26,10 +26,27 @@ export default function Sidebar() {
     refetchOnReconnect: true,
   });
 
+  const isActive = (href: string) =>
+    pathname === href || (href === "/page-1" && pathname === "/");
+
+  const navLinkClass = (active: boolean) =>
+    `group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] leading-6 transition-all duration-200 ${
+      active
+        ? "bg-gradient-to-r from-primary_one/20 via-primary_one/10 to-transparent font-semibold text-gray-900 shadow-sm dark:text-white"
+        : "font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white"
+    }`;
+
+  const navIconTile = (active: boolean) =>
+    `flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+      active
+        ? "bg-primary_one text-white shadow-glow"
+        : "bg-gray-100 text-primary_one group-hover:bg-primary_one/15 dark:bg-white/5"
+    }`;
+
   // Handle loading and error states
   if (isLoading) {
     return (
-      <aside className=" w-64 bg-gray-50 dark:bg-primarydarkbg shadow-md lg:flex flex-col transition-colors duration-200 m-5 border dark:border-primary_one rounded-3xl">
+      <aside className="hidden w-64 shrink-0 flex-col rounded-3xl ds-shell-border bg-gradient-to-b from-white to-slate-50 shadow-panel dark:from-primarydarkbg dark:to-gray-900 lg:flex m-5">
         <SimpleLoader />
       </aside>
     );
@@ -43,7 +60,7 @@ export default function Sidebar() {
   const navData: NavItem[] = data?.data ?? [];
 
   const navItems = navData.filter(
-    (item) => item.isShow && (item.name !== "My Duty" || user?.role === "admin")
+    (item) => item.isShow && item.name !== "My Duty"
   );
 
   // Group navItems by 'group' key
@@ -59,95 +76,133 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 bg-gray-50 dark:bg-primarydarkbg shadow-md lg:flex flex-col transition-colors duration-200 m-5 border dark:border-primary_one rounded-3xl">
-        <div className="p-4 ">
-          <div className="flex justify-start items-center gap-1">
-            <div className="flex items-center  gap-1">
-              <Icon
-                icon="simple-icons:ericsson"
-                width="30"
-                height="30"
-                className=" text-primary_one"
-              />
-              <h1 className="text-4xl  bebas-neue-regular text-gray-900 dark:text-white">
+      <aside className="hidden w-64 shrink-0 flex-col overflow-hidden rounded-3xl ds-shell-border bg-gradient-to-b from-white via-white to-primary_one/10 shadow-panel dark:from-primarydarkbg dark:via-primarydarkbg dark:to-primary_one/10 lg:flex m-5">
+        {/* Brand */}
+        <div className="px-5 pt-5 pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
+              <Icon icon="simple-icons:ericsson" width="22" height="22" />
+            </span>
+            <div className="leading-none">
+              <h1 className="text-[28px] bebas-neue-regular text-gray-900 dark:text-white">
                 My D<span className="text-primary_one">a</span>sh
               </h1>
+              <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-gray-400 dark:text-gray-500">
+                Personal dashboard
+              </p>
             </div>
           </div>
         </div>
-        <nav className="px-2 flex-1 overflow-y-auto scrollbar-hide ">
-          {Object.entries(groupedNavItems).map(([group, items], index, arr) => (
-            <div key={group} className="mt-4">
-              {/* Group Title */}
-              <h2 className="px-2 text-gray-500 dark:text-gray-400 text-xs uppercase font-semibold tracking-wide">
-                {group.replace(/-/g, " ")}
-              </h2>
 
-              {items.map((item) => (
-                <Link
-                  key={item.id}
-                  to={item.href}
-                  className={`mt-1 group flex  items-center px-2 py-2 text-base leading-6 font-medium rounded-md transition-colors duration-200 ${
-                    pathname === item.href
-                      ? "bg-gray-100 dark:bg-gray-200 dark:bg-opacity-10 text-gray-900 dark:text-white"
-                      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
-                  }`}
-                >
-                  <Icon
-                    icon={item.icon}
-                    className="mr-4 h-6 w-6 text-primary_one dark:text-primary_one"
-                  />
-                  {isLoading ? <MiniLoader /> : <p> {item.name}</p>}
-                </Link>
-              ))}
+        <nav className="ds-scroll flex-1 overflow-y-auto px-3 pb-3">
+          {Object.entries(groupedNavItems).map(([group, items], index, arr) => (
+            <div key={group} className="mt-5 first:mt-1">
+              {/* Group Title */}
+              <div className="mb-1.5 flex items-center gap-2 px-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {group.replace(/-/g, " ")}
+                </h2>
+                <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
+              </div>
+
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.id}
+                      to={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={navLinkClass(active)}
+                    >
+                      {active && (
+                        <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
+                      )}
+                      <Icon
+                        icon={item.icon}
+                        className={navIconTile(active)}
+                        width={20}
+                        height={20}
+                      />
+                      {isLoading ? <MiniLoader /> : <p className="truncate">{item.name}</p>}
+                    </Link>
+                  );
+                })}
+              </div>
 
               {/* Divider between groups */}
               {index < arr.length - 1 && (
-                <hr className="my-3 border-gray-300 dark:border-gray-600" />
+                <hr className="mx-2 mt-5 border-gray-200 dark:border-gray-700/60" />
               )}
             </div>
           ))}
 
-          {user?.role === "admin" && (
-            <div className="mt-4">
-              <hr className="my-3 border-gray-300 dark:border-gray-600" />
-              <h2 className="px-2 text-gray-500 dark:text-gray-400 text-xs uppercase font-semibold tracking-wide">
-                Admin
+          {/* Focus & Wellness (permanent feature link) */}
+          <div className="mt-5">
+            <div className="mb-1.5 flex items-center gap-2 px-2">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                Wellness
               </h2>
+              <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
+            </div>
+            <Link
+              to="/focus"
+              aria-current={pathname === "/focus" ? "page" : undefined}
+              className={navLinkClass(pathname === "/focus")}
+            >
+              {pathname === "/focus" && (
+                <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
+              )}
+              <Icon
+                icon="mdi:timer-sand"
+                className={navIconTile(pathname === "/focus")}
+                width={20}
+                height={20}
+              />
+              <p>Focus &amp; Wellness</p>
+            </Link>
+          </div>
+
+          {user?.role === "admin" && (
+            <div className="mt-5">
+              <div className="mb-1.5 flex items-center gap-2 px-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  Admin
+                </h2>
+                <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
+              </div>
               <Link
                 to="/admin"
-                className={`mt-1 group flex items-center px-2 py-2 text-base leading-6 font-medium rounded-md transition-colors duration-200 ${
-                  pathname === "/admin"
-                    ? "bg-gray-100 dark:bg-gray-200 dark:bg-opacity-10 text-gray-900 dark:text-white"
-                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
-                }`}
+                aria-current={pathname === "/admin" ? "page" : undefined}
+                className={navLinkClass(pathname === "/admin")}
               >
+                {pathname === "/admin" && (
+                  <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
+                )}
                 <Icon
                   icon="mdi:shield-account-outline"
-                  className="mr-4 h-6 w-6 text-primary_one dark:text-primary_one"
+                  className={navIconTile(pathname === "/admin")}
+                  width={20}
+                  height={20}
                 />
                 <p>Admin Panel</p>
               </Link>
             </div>
           )}
         </nav>
-        {/* user info */}
-        <div className="p-4 flex items-center space-x-4 border-t border-gray-600">
-          <div className="relative">
-            {user?.role === "admin" ? (
-              <img
-                src="https://res.cloudinary.com/dvwmhlyd6/image/upload/v1737659925/ih651x0p8ojr5zrhogjq.png"
-                alt="User"
-                className="w-12 h-12 rounded-full object-cover border-2 border-primary_one"
-              />
-            ) : (
-              <img
-                src="https://cdn.pixabay.com/photo/2024/03/15/19/51/ai-generated-8635685_960_720.png"
-                alt="User"
-                className="w-12 h-12 rounded-full object-cover border-2 border-primary_one"
-              />
-            )}
 
+        {/* User footer */}
+        <div className="m-3 mt-1 flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white/70 p-3 shadow-sm dark:border-gray-700/60 dark:bg-white/5">
+          <div className="relative shrink-0">
+            <img
+              src={
+                user?.role === "admin"
+                  ? "https://res.cloudinary.com/dvwmhlyd6/image/upload/v1737659925/ih651x0p8ojr5zrhogjq.png"
+                  : "https://cdn.pixabay.com/photo/2024/03/15/19/51/ai-generated-8635685_960_720.png"
+              }
+              alt="User"
+              className="h-11 w-11 rounded-full object-cover ring-2 ring-primary_one/60"
+            />
             {user?.role === "admin" && (
               <span className="absolute -top-3 left-4 rotate-12">
                 <Icon
@@ -158,66 +213,77 @@ export default function Sidebar() {
             )}
           </div>
 
-          <div className="flex items-center space-x-2 truncate ">
-            {user ? (
-              <div className="flex flex-col items-start gap-0.5">
-                <span className="text-base truncate font-semibold text-gray-900 dark:text-white ">
-                  {user?.username}
-                </span>
-                {user?.role === "demo" && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                    Demo Mode
-                  </span>
-                )}
-              </div>
+          <div className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
+              {user?.username ?? "Nazuku"}
+            </span>
+            {user?.role === "demo" ? (
+              <span className="mt-0.5 inline-block rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                Demo Mode
+              </span>
             ) : (
-              <span className="text-xl truncate font-semibold text-gray-900 dark:text-white">
-                Nazuku
+              <span className="block truncate text-xs capitalize text-gray-400 dark:text-gray-500">
+                {user?.role ?? "user"}
               </span>
             )}
+          </div>
 
-            <Link to={"/settings"}>
-              <span>
-                <Icon
-                  icon="mdi:cog"
-                  className="w-6 h-6 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer hover:animate-spin"
-                />
-              </span>
+          <div className="flex shrink-0 items-center gap-1">
+            <Link
+              to={"/settings"}
+              aria-label="Settings"
+              aria-current={pathname === "/settings" ? "page" : undefined}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                pathname === "/settings"
+                  ? "bg-primary_one text-white"
+                  : "text-gray-400 hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-400"
+              }`}
+            >
+              <Icon icon="mdi:cog" className="h-5 w-5" />
             </Link>
-            <div>
-              <LogoutButton />
-            </div>
+            <LogoutButton />
           </div>
         </div>
       </aside>
 
       {/* Mobile Header */}
-      <header className="fixed top-0 left-0 right-0 bg-primary_one shadow-md lg:hidden transition-colors duration-200 z-10">
-        <div className="p-4 flex justify-between items-center">
-          <h1 className="text-xl font-semibold text-white">Dashboard</h1>
+      <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-r from-primary_one to-primary_one/75 shadow-md lg:hidden">
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white">
+              <Icon icon="simple-icons:ericsson" width="18" height="18" />
+            </span>
+            <h1 className="text-xl font-semibold text-white bebas-neue-regular tracking-wide">
+              My Dash
+            </h1>
+          </div>
           <ThemeToggle />
         </div>
       </header>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-primary_one shadow-md lg:hidden transition-colors duration-200 z-50">
-        <div className="overflow-x-auto scrollbar-hide">
-          <ul className="flex whitespace-nowrap py-2">
-            {navItems.map((item) => (
-              <li key={item.id} className="inline-block px-2">
-                <Link
-                  to={item.href}
-                  className={`flex flex-col items-center p-2 transition-colors duration-200 ${
-                    pathname === item.href
-                      ? " text-white dark:text-gray-200 bg-gray-500/75 rounded-lg"
-                      : "text-gray-200 "
-                  }`}
-                >
-                  <Icon icon={item.icon} className="h-6 w-6" />
-                  <span className="text-xs mt-1">{item.name}</span>
-                </Link>
-              </li>
-            ))}
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/90 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] backdrop-blur-md dark:border-gray-700/60 dark:bg-gray-900/90 lg:hidden">
+        <div className="scrollbar-hide overflow-x-auto">
+          <ul className="flex whitespace-nowrap px-2 py-2">
+            {navItems.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <li key={item.id} className="inline-block px-1">
+                  <Link
+                    to={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-w-[64px] flex-col items-center rounded-xl px-3 py-1.5 transition-all duration-200 ${
+                      active
+                        ? "bg-primary_one/15 text-primary_one dark:bg-primary_one/20"
+                        : "text-gray-500 hover:text-primary_one dark:text-gray-400"
+                    }`}
+                  >
+                    <Icon icon={item.icon} className="h-6 w-6" />
+                    <span className="mt-0.5 text-[11px] font-medium">{item.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </nav>

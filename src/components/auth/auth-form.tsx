@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FaChrome, FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { signinUser, signupUser } from "../../lib/authApi";
+import { signinUser, signupUser, demoLoginUser } from "../../lib/authApi";
 import { responseType } from "../../types/AuthTypes";
 import { toast } from "react-toastify";
 
@@ -11,13 +11,8 @@ interface AuthFormProps {
 }
 
 export default function AuthForm({ type }: AuthFormProps) {
-  // Pre-fill public demo credentials on sign-in
-  const [email, setEmail] = useState(
-    type === "sign-in" ? "test-dash@gmail.com" : ""
-  );
-  const [password, setPassword] = useState(
-    type === "sign-in" ? "test@A123" : ""
-  );
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +74,27 @@ export default function AuthForm({ type }: AuthFormProps) {
       }
 
       toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const user = await demoLoginUser();
+      toast.success("Welcome to the demo account!");
+      if (user?._id) {
+        localStorage.setItem("userIdMydash", user._id);
+        await queryClient.invalidateQueries({ queryKey: ["user"] });
+      }
+      navigate("/", { replace: true });
+    } catch (err) {
+      console.error(err);
+      toast.error(
+        err instanceof Error ? err.message : "Demo login is unavailable."
+      );
     } finally {
       setLoading(false);
     }
@@ -192,6 +208,16 @@ export default function AuthForm({ type }: AuthFormProps) {
               ? "Sign in"
               : "Sign up"}
           </button>
+          {type === "sign-in" && (
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={loading}
+              className="w-full py-2 px-4 bg-transparent border border-primary_one text-primary_one hover:bg-primary_one hover:text-white font-semibold rounded-md transition-colors disabled:opacity-50"
+            >
+              Explore Demo Account
+            </button>
+          )}
         </form>
         <div className="relative hidden">
           <div className="absolute inset-0 flex items-center">

@@ -9,6 +9,8 @@ import { AllTasks, TaskPeriod } from "../../types/PlanTypes";
 import SimpleLoader from "../Ui/Loader/SimpleLoader";
 import TaskProgressCard from "./TaskProgressCard";
 import TaskItemCard from "./TaskItemCard";
+import PendingTaskCard from "./PendingTaskCard";
+import { getAppTodayISO, getTaskAppDateISO } from "../../utils/dateUtils";
 
 interface TaskPlannerProps {
   title?: string;
@@ -18,6 +20,30 @@ interface TaskPlannerProps {
 interface OptimisticUpdateContext {
   previousTasks: AllTasks[] | undefined;
 }
+
+type PlannerView = TaskPeriod | "pending";
+
+const PENDING_META = {
+  key: "pending" as const,
+  label: "Pending Tasks",
+  icon: "mdi:history",
+  subtitle: "Unfinished tasks from previous days",
+};
+
+/** Duplicate guard compares titles ignoring case and extra whitespace. */
+const normalizeTaskText = (text: string) =>
+  text.trim().replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * A pending task is an incomplete `todo` task whose creation calendar
+ * date (app timezone, Asia/Dhaka) is before today. Completed, today's,
+ * future-dated and dateless tasks are never pending.
+ */
+const getPendingDateISO = (task: AllTasks, todayISO: string): string | null => {
+  if (task.title !== "todo" || task.isCompleted) return null;
+  const appDate = getTaskAppDateISO(task);
+  return appDate && appDate < todayISO ? appDate : null;
+};
 
 const PERIODS: {
   key: TaskPeriod;
@@ -107,15 +133,28 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
   const queryClient = useQueryClient();
   const userId = user?._id || "";
 
-  const [activePeriod, setActivePeriod] = useState<TaskPeriod>(storageKey);
+  const [activeView, setActiveView] = useState<PlannerView>(storageKey);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDescription, setNewTaskDescription] = useState("");
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
 
-  // Sync activePeriod when route-level storageKey changes
+  // Re-derive "today" every minute so tasks flip to Pending when the
+  // (Asia/Dhaka) date rolls over while the page stays open.
+  const [, setTodayTick] = useState(0);
   useEffect(() => {
-    setActivePeriod(storageKey);
+    const timer = setInterval(() => setTodayTick((n) => n + 1), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Sync active view when route-level storageKey changes
+  useEffect(() => {
+    setActiveView(storageKey);
   }, [storageKey]);
+
+  // The Pending Tasks tab exists only on the Todo page (/page-2).
+  const showPendingTab = storageKey === "todo";
+  const isPendingView = showPendingTab && activeView === "pending";
+  const activePeriod: TaskPeriod = isPendingView ? "todo" : (activeView as TaskPeriod);
 
   const queryKey = useMemo(() => ["tasks", "all", userId] as const, [userId]);
 
@@ -129,7 +168,27 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
     enabled: !!userId,
   });
 
-  // Group tasks and compute stats per period in one pass
+  const todayISO = getAppTodayISO();
+
+  // Pending tasks (see getPendingDateISO), newest first.
+  const pendingTasks = useMemo(() => {
+    if (!showPendingTab) return [];
+    return allTasks
+      .flatMap((task) => {
+        const appDateISO = getPendingDateISO(task, todayISO);
+        return appDateISO ? [{ task, appDateISO }] : [];
+      })
+      .sort((a, b) => {
+        const byDate = b.appDateISO.localeCompare(a.appDateISO);
+        if (byDate !== 0) return byDate;
+        const timeA = a.task.createdAt ? new Date(a.task.createdAt).getTime() : 0;
+        const timeB = b.task.createdAt ? new Date(b.task.createdAt).getTime() : 0;
+        return timeB - timeA;
+      });
+  }, [allTasks, showPendingTab, todayISO]);
+
+  // Group tasks and compute stats per period in one pass.
+  // Pending tasks are excluded from "todo" — they live in the Pending tab.
   const { tasksByPeriod, countsByPeriod } = useMemo(() => {
     const grouped: Record<TaskPeriod, AllTasks[]> = {
       todo: [],
@@ -138,9 +197,9 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       year: [],
     };
     for (const task of allTasks) {
-      if (grouped[task.title]) {
-        grouped[task.title].push(task);
-      }
+      if (!grouped[task.title]) continue;
+      if (getPendingDateISO(task, todayISO)) continue;
+      grouped[task.title].push(task);
     }
 
     const ordered: Record<TaskPeriod, AllTasks[]> = {
@@ -170,12 +229,19 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
     }
 
     return { tasksByPeriod: ordered, countsByPeriod: counts };
-  }, [allTasks, userId]);
+  }, [allTasks, userId, todayISO]);
 
   const activeTasks = tasksByPeriod[activePeriod];
   const activeStats = countsByPeriod[activePeriod];
-  const activePeriodMeta =
-    PERIODS.find((p) => p.key === activePeriod) || PERIODS[0];
+  const activePeriodMeta = isPendingView
+    ? PENDING_META
+    : PERIODS.find((p) => p.key === activePeriod) || PERIODS[0];
+  const pendingStats = {
+    total: pendingTasks.length,
+    completed: 0,
+    remaining: pendingTasks.length,
+    percentage: 0,
+  };
 
   // Keep a ref of latest activeTasks for onDragEnd persistence
   const activeTasksRef = useRef(activeTasks);
@@ -317,6 +383,71 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
     },
   });
 
+  // Transfer a pending task to today's Todo using only existing APIs:
+  // create today's copy (title="todo", created now) then delete the
+  // pending original. If deleting the original fails, roll back by
+  // deleting the just-created copy so no duplicate is left behind.
+  const transferToTodayMutation = useMutation<
+    AllTasks,
+    Error,
+    AllTasks,
+    OptimisticUpdateContext
+  >({
+    mutationFn: async (task) => {
+      const created = await taskAPI.createTask({
+        userID: userId,
+        task: {
+          text: task.text,
+          description: task.description || "",
+          title: "todo",
+          important: task.important,
+          isCompleted: false,
+          createdAt: new Date().toISOString(),
+        },
+      });
+      try {
+        await taskAPI.deleteTask({ userID: userId, taskId: task.id });
+      } catch (deleteError) {
+        try {
+          await taskAPI.deleteTask({ userID: userId, taskId: created.id });
+        } catch {
+          // Rollback failed too; surface the original error.
+        }
+        throw deleteError;
+      }
+      return created;
+    },
+    onMutate: async (task) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previousTasks = queryClient.getQueryData<AllTasks[]>(queryKey);
+      const optimisticTask: AllTasks = {
+        ...task,
+        id: "temp-" + Math.random().toString(36).slice(2, 11),
+        title: "todo",
+        isCompleted: false,
+        createdAt: new Date().toISOString(),
+      };
+      queryClient.setQueryData<AllTasks[]>(queryKey, (old) =>
+        old
+          ? [...old.filter((t) => t.id !== task.id), optimisticTask]
+          : [optimisticTask]
+      );
+      return { previousTasks };
+    },
+    onError: (_error, _task, context) => {
+      if (context?.previousTasks) {
+        queryClient.setQueryData(queryKey, context.previousTasks);
+      }
+      toast.error("Could not move task to today's Todo.");
+    },
+    onSuccess: () => {
+      toast.success("Added to today's Todo");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
+  });
+
   const updateTaskMutation = useMutation<
     AllTasks,
     Error,
@@ -417,6 +548,28 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
     [deleteMutation]
   );
 
+  const handleAddPendingToToday = useCallback(
+    (task: AllTasks) => {
+      // Prevent duplicates: same normalized title already an incomplete
+      // todo task created today (app timezone).
+      const normalized = normalizeTaskText(task.text);
+      const alreadyToday = allTasks.some(
+        (t) =>
+          t.id !== task.id &&
+          t.title === "todo" &&
+          !t.isCompleted &&
+          getTaskAppDateISO(t) === todayISO &&
+          normalizeTaskText(t.text) === normalized
+      );
+      if (alreadyToday) {
+        toast.warning("That task is already in today's Todo.");
+        return;
+      }
+      transferToTodayMutation.mutate(task);
+    },
+    [allTasks, todayISO, transferToTodayMutation]
+  );
+
   if (isLoading) {
     return (
       <div className="p-8 flex items-center justify-center">
@@ -437,37 +590,41 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
+    <div className="w-full max-w-6xl mx-auto p-4 md:p-6 space-y-5">
       {/* Header & Period Switcher */}
       <header className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="ds-page-title">
               {activePeriodMeta.label}
             </h1>
             <p className="text-sm text-slate-500 dark:text-gray-400 mt-0.5">
               {activePeriodMeta.subtitle}
             </p>
           </div>
-          <p className="text-xs text-slate-400 dark:text-gray-500 flex items-center gap-1.5">
-            <Icon icon="mdi:drag" width={15} />
-            <span>Drag tasks to prioritize</span>
-          </p>
+          {!isPendingView && (
+            <p className="text-xs text-slate-400 dark:text-gray-500 flex items-center gap-1.5">
+              <Icon icon="mdi:drag" width={15} />
+              <span>Drag tasks to prioritize</span>
+            </p>
+          )}
         </div>
 
         {/* Time Period Tabs */}
         <nav
           aria-label="Time period views"
-          className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-gray-800/90 border border-slate-200/80 dark:border-gray-700/80"
+          className={`grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-gray-800/90 border border-slate-200/80 dark:border-gray-700/80 ${
+            showPendingTab ? "sm:grid-cols-5" : "sm:grid-cols-4"
+          }`}
         >
           {PERIODS.map((period) => {
-            const isActive = period.key === activePeriod;
+            const isActive = period.key === activeView;
             const stats = countsByPeriod[period.key];
             return (
               <button
                 key={period.key}
                 type="button"
-                onClick={() => setActivePeriod(period.key)}
+                onClick={() => setActiveView(period.key)}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one ${
                   isActive
@@ -499,22 +656,61 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
               </button>
             );
           })}
+          {showPendingTab && (
+            <button
+              type="button"
+              onClick={() => setActiveView("pending")}
+              aria-current={isPendingView ? "page" : undefined}
+              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one ${
+                isPendingView
+                  ? "bg-white dark:bg-gray-900 text-slate-900 dark:text-white shadow-sm"
+                  : "text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-gray-200"
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Icon
+                  icon={PENDING_META.icon}
+                  width={16}
+                  className={`shrink-0 ${
+                    isPendingView
+                      ? "text-amber-500"
+                      : pendingTasks.length > 0
+                        ? "text-amber-500 dark:text-amber-400"
+                        : "text-slate-400 dark:text-gray-500"
+                  }`}
+                />
+                <span className="truncate">{PENDING_META.label}</span>
+              </span>
+              <span
+                className={`text-xs tabular-nums px-1.5 py-0.5 rounded-md ${
+                  pendingTasks.length > 0
+                    ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                    : isPendingView
+                      ? "bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300"
+                      : "text-slate-400 dark:text-gray-500"
+                }`}
+              >
+                {pendingTasks.length}
+              </span>
+            </button>
+          )}
         </nav>
       </header>
 
       {/* Progress Overview */}
       <TaskProgressCard
         periodLabel={activePeriodMeta.label}
-        total={activeStats.total}
-        completed={activeStats.completed}
-        remaining={activeStats.remaining}
-        percentage={activeStats.percentage}
+        total={isPendingView ? pendingStats.total : activeStats.total}
+        completed={isPendingView ? pendingStats.completed : activeStats.completed}
+        remaining={isPendingView ? pendingStats.remaining : activeStats.remaining}
+        percentage={isPendingView ? pendingStats.percentage : activeStats.percentage}
       />
 
-      {/* Add Task Form */}
+      {/* Add Task Form (period views only; pending tasks are moved, not created here) */}
+      {!isPendingView && (
       <form
         onSubmit={handleAddTask}
-        className="rounded-xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/80 p-3 sm:p-4 space-y-2.5"
+        className="ds-card p-3 sm:p-4 space-y-2.5"
       >
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -560,10 +756,44 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
           />
         )}
       </form>
+      )}
 
       {/* Task List */}
-      {activeTasks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/30 py-12 px-6 text-center">
+      {isPendingView ? (
+        pendingTasks.length === 0 ? (
+          <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/30 py-12 px-6 text-center">
+            <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center text-slate-400 dark:text-gray-500 mb-3">
+              <Icon icon="mdi:clipboard-check-outline" width={26} />
+            </div>
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-gray-200">
+              No pending tasks
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-gray-400 mt-1 max-w-xs mx-auto">
+              Unfinished tasks from previous days will appear here
+              automatically.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {pendingTasks.map(({ task, appDateISO }) => (
+              <PendingTaskCard
+                key={task.id}
+                task={task}
+                appDateISO={appDateISO}
+                isBusy={
+                  (transferToTodayMutation.isPending &&
+                    transferToTodayMutation.variables?.id === task.id) ||
+                  (deleteMutation.isPending &&
+                    deleteMutation.variables === task.id)
+                }
+                onAddToToday={handleAddPendingToToday}
+                onDeleteTask={handleDeleteTask}
+              />
+            ))}
+          </div>
+        )
+      ) : activeTasks.length === 0 ? (
+        <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/30 py-12 px-6 text-center">
           <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center text-slate-400 dark:text-gray-500 mb-3">
             <Icon icon="mdi:clipboard-check-outline" width={26} />
           </div>

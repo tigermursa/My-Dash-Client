@@ -3,6 +3,7 @@ import React, { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
+import { toast } from "react-toastify";
 
 import {
   useGetAllExperiences,
@@ -12,14 +13,32 @@ import {
 } from "../lib/experienceApi";
 import useAuth from "../hooks/useAuth";
 import ExperienceForm from "../components/Experience/ExperienceForm";
-import type { Experience } from "../types/ExperienceType";
+import type { Experience, CreateExperience } from "../types/ExperienceType";
 import ExperienceCard from "../components/Experience/ExperienceCard";
+import {
+  getDurationParts,
+  getExperienceStatus,
+  getReferenceDate,
+  type ExperienceStatus,
+} from "../utils/dateUtils";
 
-// Optional: if your API returns an object with an experiences array,
-// you can type it here. Otherwise, if data is simply Experience[], adjust accordingly.
-interface ApiResponse {
-  experiences: Experience[];
-}
+type StatusFilter = "all" | ExperienceStatus;
+
+const FILTERS: { value: StatusFilter; label: string; icon: string }[] = [
+  { value: "all", label: "All", icon: "mdi:format-list-bulleted" },
+  { value: "ongoing", label: "Ongoing", icon: "mdi:play-circle-outline" },
+  { value: "upcoming", label: "Upcoming", icon: "mdi:calendar-clock" },
+  { value: "past", label: "Completed", icon: "mdi:check-circle-outline" },
+];
+
+const EMPTY_FORM: Experience = {
+  userId: "",
+  companyName: "",
+  position: "",
+  startDate: "",
+  endDate: "",
+  isCurrent: false,
+};
 
 const Experience: React.FC = () => {
   const { user } = useAuth();
@@ -27,20 +46,12 @@ const Experience: React.FC = () => {
 
   // Setup react-hook-form with default values.
   const { control, handleSubmit, reset, watch } = useForm<Experience>({
-    defaultValues: {
-      userId,
-      companyName: "",
-      position: "",
-      startDate: "",
-      endDate: "",
-      isCurrent: false,
-    },
+    defaultValues: EMPTY_FORM,
   });
 
   // Fetch experiences via React Query.
-  const { data, isLoading, isError, refetch } = useGetAllExperiences(userId);
-  const experiences: Experience[] =
-    (data as unknown as ApiResponse)?.experiences || [];
+  const { data, isPending, isError, refetch } = useGetAllExperiences(userId);
+  const experiences: Experience[] = data?.experiences ?? [];
 
   // API mutations
   const createMutation = useCreateExperience();
@@ -51,32 +62,60 @@ const Experience: React.FC = () => {
   const [selectedExperience, setSelectedExperience] =
     useState<Experience | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const isCurrent = watch("isCurrent");
 
-  // Calculate total experience duration
-  const totalExperience = useMemo(() => {
-    let totalMonths = 0;
+  // ---- Overview statistics (always derived from real data) ----
+  const stats = useMemo(() => {
+    let ongoing = 0;
+    let upcoming = 0;
+    let past = 0;
+    let totalDays = 0;
 
     experiences.forEach((exp) => {
-      const startDate = new Date(exp.startDate);
-      const endDate = exp.isCurrent ? new Date() : new Date(exp.endDate);
-      const diff =
-        endDate.getMonth() -
-        startDate.getMonth() +
-        12 * (endDate.getFullYear() - startDate.getFullYear());
-      totalMonths += diff;
+      const status = getExperienceStatus(exp);
+      if (status === "ongoing") ongoing += 1;
+      else if (status === "upcoming") upcoming += 1;
+      else past += 1;
+
+      // Time already spent: ongoing runs up to today, finished records up
+      // to their end date. Not-yet-started records contribute nothing.
+      if (status !== "upcoming") {
+        const parts = getDurationParts(
+          exp.startDate,
+          getReferenceDate(exp)
+        );
+        if (parts) totalDays += parts.totalDays;
+      }
     });
 
-    const years = Math.floor(totalMonths / 12);
-    const months = totalMonths % 12;
-
-    const duration = [];
-    if (years > 0) duration.push(`${years} year${years > 1 ? "s" : ""}`);
-    if (months > 0) duration.push(`${months} month${months > 1 ? "s" : ""}`);
-
-    return duration.join(" ") || "0 months";
+    return {
+      total: experiences.length,
+      ongoing,
+      upcoming,
+      past,
+      totalDays,
+    };
   }, [experiences]);
+
+  // ---- Filtering + sorting (newest experience first) ----
+  const visibleExperiences = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return experiences
+      .filter((exp) => {
+        const matchesStatus =
+          statusFilter === "all" ||
+          getExperienceStatus(exp) === statusFilter;
+        const matchesSearch =
+          !query ||
+          exp.companyName.toLowerCase().includes(query) ||
+          exp.position.toLowerCase().includes(query);
+        return matchesStatus && matchesSearch;
+      })
+      .sort((a, b) => (a.startDate < b.startDate ? 1 : a.startDate > b.startDate ? -1 : 0));
+  }, [experiences, search, statusFilter]);
 
   // Opens the modal and pre-fills the form if editing.
   const openModal = (experience?: Experience) => {
@@ -85,84 +124,297 @@ const Experience: React.FC = () => {
       reset(experience);
     } else {
       setSelectedExperience(null);
-      reset({
-        userId,
-        companyName: "",
-        position: "",
-        startDate: "",
-        endDate: "",
-        isCurrent: false,
-      });
+      reset({ ...EMPTY_FORM, userId });
     }
     setShowModal(true);
   };
 
   // Handles form submission for create/update.
-  const onSubmit = async (data: Experience) => {
+  const onSubmit = async (form: Experience) => {
+    const payload: CreateExperience = {
+      userId: form.userId || userId,
+      companyName: form.companyName.trim(),
+      position: form.position.trim(),
+      startDate: form.startDate,
+      endDate: form.isCurrent ? "" : form.endDate,
+      isCurrent: form.isCurrent,
+    };
+
     try {
       if (selectedExperience) {
-        await updateMutation.mutateAsync({ id: selectedExperience._id!, data });
+        await updateMutation.mutateAsync({
+          id: selectedExperience._id!,
+          data: payload,
+        });
+        toast.success("Experience updated");
       } else {
-        await createMutation.mutateAsync(data);
+        await createMutation.mutateAsync(payload);
+        toast.success("Experience added");
       }
       setShowModal(false);
       refetch();
     } catch (error) {
       console.error("Error saving experience:", error);
+      toast.error("Could not save the experience");
     }
   };
 
   // Handles deletion of an experience.
   const handleDelete = async (id: string) => {
-    await deleteMutation.mutateAsync({ id, userId });
-    refetch();
+    try {
+      await deleteMutation.mutateAsync({ id, userId });
+      toast.success("Experience deleted");
+      refetch();
+    } catch (error) {
+      console.error("Error deleting experience:", error);
+      toast.error("Could not delete the experience");
+    }
   };
 
-  if (isLoading)
-    return <div className="text-center p-8 dark:text-white">Loading...</div>;
+  const statCards: {
+    key: string;
+    label: string;
+    value: string | number;
+    icon: string;
+    tone: string;
+  }[] = [
+    {
+      key: "total",
+      label: "Total Experiences",
+      value: stats.total,
+      icon: "mdi:briefcase-outline",
+      tone: "bg-primary_one/10 text-primary_one ring-primary_one/20",
+    },
+    {
+      key: "past",
+      label: "Completed",
+      value: stats.past,
+      icon: "mdi:check-circle-outline",
+      tone: "bg-slate-500/10 text-slate-600 dark:text-slate-400 ring-slate-500/20",
+    },
+    {
+      key: "ongoing",
+      label: "Ongoing",
+      value: stats.ongoing,
+      icon: "mdi:play-circle-outline",
+      tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20",
+    },
+    {
+      key: "upcoming",
+      label: "Upcoming",
+      value: stats.upcoming,
+      icon: "mdi:calendar-clock",
+      tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
+    },
+    {
+      key: "time",
+      label: "Time Spent",
+      value: `${stats.totalDays.toLocaleString("en-US")} days`,
+      icon: "mdi:timer-outline",
+      tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/20",
+    },
+  ];
+
+  if (isPending)
+    return (
+      <div className="mt-20 flex h-full items-center justify-center p-8 md:mt-10 lg:mt-0">
+        <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+          <Icon icon="mdi:loading" className="animate-spin text-2xl" />
+          <span className="text-sm font-medium">Loading experiences…</span>
+        </div>
+      </div>
+    );
   if (isError)
     return (
-      <div className="text-center p-8 text-red-500">
-        Error loading experiences
+      <div className="mt-20 flex h-full items-center justify-center p-8 md:mt-10 lg:mt-0">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Icon
+            icon="mdi:alert-circle-outline"
+            className="text-4xl text-red-500"
+          />
+          <p className="text-sm font-medium text-red-500">
+            Error loading experiences
+          </p>
+          <button
+            onClick={() => refetch()}
+            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-primary_one hover:text-primary_one dark:border-white/10 dark:bg-white/5 dark:text-gray-300"
+          >
+            Try again
+          </button>
+        </div>
       </div>
     );
 
   return (
-    <div className=" h-full p-4 md:p-8 bg-gray-50 dark:bg-gray-900/25 mt-20 md:mt-10 lg:mt-0">
-      <div className="max-w-6xl mx-auto">
+    <div className="h-full p-4 md:p-8 mt-20 md:mt-10 lg:mt-0">
+      <div className="mx-auto max-w-7xl space-y-5">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-center mb-8">
-          <h1 className="text-3xl hidden md:block font-bold text-gray-800 dark:text-white">
-            Work Experience
-          </h1>
-          <div className="flex items-center gap-4">
-            {/* Total Experience Badge */}
-            <div className="flex items-center gap-2 px-4 py-2 bg-primary_one/10 rounded-full">
-              <Icon
-                icon="mdi:clock-outline"
-                className="text-primary_one text-lg"
-              />
-              <span className="text-primary_one font-semibold">
-                {totalExperience}
-              </span>
-            </div>
-            {/* Add Experience Button */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2 px-6 py-3 bg-primary_one text-white rounded-lg hover:bg-blue-700 transition-colors"
-              onClick={() => openModal()}
-            >
-              <Icon icon="mdi:plus" className="text-xl" />
-              Add Experience
-            </motion.button>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="ds-page-title">
+              Work Experience
+            </h1>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Every role you have held, from start date to today — with exact
+              durations and status.
+            </p>
           </div>
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-primary_one px-5 py-3 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md sm:self-auto"
+            onClick={() => openModal()}
+          >
+            <Icon icon="mdi:plus" className="text-lg" />
+            Add Experience
+          </motion.button>
         </div>
 
+        {/* Overview statistics */}
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          {statCards.map((card) => (
+            <motion.div
+              key={card.key}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-gray-800/70"
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className={`inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ring-1 ${card.tone}`}
+                >
+                  <Icon icon={card.icon} className="text-xl" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-xl font-bold tabular-nums text-gray-900 dark:text-white">
+                    {card.value}
+                  </p>
+                  <p className="truncate text-xs font-medium text-gray-500 dark:text-gray-400">
+                    {card.label}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Search + filters */}
+        {stats.total > 0 && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <Icon
+                icon="mdi:magnify"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search company or position"
+                aria-label="Search experiences"
+                className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-9 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-primary_one dark:border-white/10 dark:bg-gray-800/70 dark:text-gray-200"
+              />
+              {search && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-200"
+                >
+                  <Icon icon="mdi:close-circle" className="text-lg" />
+                </button>
+              )}
+            </div>
+
+            <div className="-mx-1 flex gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1 dark:border-white/10 dark:bg-gray-800/70">
+              {FILTERS.map((f) => {
+                const active = statusFilter === f.value;
+                const count =
+                  f.value === "all"
+                    ? stats.total
+                    : f.value === "ongoing"
+                    ? stats.ongoing
+                    : f.value === "upcoming"
+                    ? stats.upcoming
+                    : stats.past;
+                return (
+                  <button
+                    key={f.value}
+                    type="button"
+                    onClick={() => setStatusFilter(f.value)}
+                    aria-pressed={active}
+                    className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-primary_one text-white shadow-sm"
+                        : "text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
+                    }`}
+                  >
+                    <Icon icon={f.icon} className="text-base" />
+                    {f.label}
+                    <span
+                      className={`rounded-full px-1.5 text-xs tabular-nums ${
+                        active
+                          ? "bg-white/25 text-white"
+                          : "bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Experience List */}
-        {experiences.length !== 0 ? (
-          <div className="space-y-6">
-            {experiences.map((exp) => (
+        {stats.total === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white/60 px-6 py-16 text-center dark:border-white/10 dark:bg-gray-800/40">
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary_one/10 text-primary_one">
+              <Icon icon="mdi:briefcase-search-outline" className="text-3xl" />
+            </span>
+            <h2 className="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
+              No experiences yet
+            </h2>
+            <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
+              Add your first role to start tracking your career timeline and
+              total time spent.
+            </p>
+            <button
+              onClick={() => openModal()}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary_one px-5 py-2.5 text-sm font-semibold text-white transition-shadow hover:shadow-md"
+            >
+              <Icon icon="mdi:plus" className="text-lg" />
+              Add Experience
+            </button>
+          </div>
+        ) : visibleExperiences.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white/60 px-6 py-14 text-center dark:border-white/10 dark:bg-gray-800/40">
+            <Icon
+              icon="mdi:magnify-close"
+              className="text-4xl text-gray-400"
+            />
+            <p className="mt-3 text-sm font-medium text-gray-600 dark:text-gray-300">
+              No experiences match your search.
+            </p>
+            <button
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("all");
+              }}
+              className="mt-4 text-sm font-semibold text-primary_one hover:underline"
+            >
+              Clear filters
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+              {visibleExperiences.length}{" "}
+              {visibleExperiences.length === 1 ? "experience" : "experiences"}
+            </p>
+            {visibleExperiences.map((exp) => (
               <ExperienceCard
                 key={exp._id}
                 experience={exp}
@@ -171,42 +423,41 @@ const Experience: React.FC = () => {
               />
             ))}
           </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center p-4 h-full">
-            <Icon
-              icon="mdi:alert-circle-outline"
-              className="text-4xl text-gray-400"
-            />
-            <p className="mt-2 text-lg text-gray-400">
-              You did't add any experience
-            </p>
-          </div>
         )}
 
         {/* Modal for Experience Form */}
         <AnimatePresence>
           {showModal && (
             <motion.div
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowModal(false)}
             >
               <motion.div
-                className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-lg border border-gray-200 dark:border-gray-700"
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
+                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 shadow-xl dark:border-gray-700 dark:bg-gray-800"
+                initial={{ scale: 0.96, opacity: 0, y: 12 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.96, opacity: 0, y: 12 }}
+                transition={{ duration: 0.2 }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-semibold text-gray-800 dark:text-white">
-                    {selectedExperience ? "Edit Experience" : "Add Experience"}
-                  </h2>
+                <div className="mb-6 flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                      {selectedExperience ? "Edit Experience" : "Add Experience"}
+                    </h2>
+                    <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+                      {selectedExperience
+                        ? "Update the details of this role."
+                        : "Record a new role in your career timeline."}
+                    </p>
+                  </div>
                   <button
                     onClick={() => setShowModal(false)}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                    aria-label="Close"
+                    className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
                   >
                     <Icon icon="mdi:close" className="text-2xl" />
                   </button>

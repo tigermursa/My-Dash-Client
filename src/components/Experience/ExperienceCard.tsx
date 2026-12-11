@@ -1,7 +1,17 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { Experience } from "../../types/ExperienceType";
+import {
+  formatDateOnly,
+  formatDayDiffLabel,
+  formatDurationParts,
+  getDaysLeft,
+  getDurationParts,
+  getExperienceStatus,
+  getReferenceDate,
+  type ExperienceStatus,
+} from "../../utils/dateUtils";
 
 interface ExperienceCardProps {
   experience: Experience;
@@ -9,127 +19,187 @@ interface ExperienceCardProps {
   onDelete: (id: string) => void;
 }
 
+const STATUS_META: Record<
+  ExperienceStatus,
+  { label: string; badge: string; dot: string; rail: string }
+> = {
+  ongoing: {
+    label: "Ongoing",
+    badge:
+      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25",
+    dot: "bg-emerald-500",
+    rail: "bg-emerald-500",
+  },
+  upcoming: {
+    label: "Upcoming",
+    badge:
+      "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25",
+    dot: "bg-amber-500",
+    rail: "bg-amber-500",
+  },
+  past: {
+    label: "Completed",
+    badge:
+      "bg-slate-500/10 text-slate-600 dark:text-slate-400 ring-1 ring-slate-500/25",
+    dot: "bg-slate-400",
+    rail: "bg-slate-300 dark:bg-slate-600",
+  },
+};
+
 const ExperienceCard: React.FC<ExperienceCardProps> = ({
   experience,
   onEdit,
   onDelete,
 }) => {
-  const formatDate = useCallback((dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      year: "numeric",
-    });
-  }, []);
+  const status = useMemo(
+    () => getExperienceStatus(experience),
+    [experience]
+  );
 
-  const calculateDuration = useCallback(
-    (start: string, end: string, isCurrent: boolean) => {
-      const startDate = new Date(start);
-      const endDate = isCurrent ? new Date() : new Date(end);
-      const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+  // End of the measurement window: today while running, end date once finished.
+  const referenceDate = useMemo(
+    () => getReferenceDate(experience),
+    [experience]
+  );
 
-      const years = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 365));
-      const months = Math.floor(
-        (diffTime % (1000 * 60 * 60 * 24 * 365)) / (1000 * 60 * 60 * 24 * 30)
-      );
-      const days = Math.floor(
-        (diffTime % (1000 * 60 * 60 * 24 * 30)) / (1000 * 60 * 60 * 24)
-      );
+  // Exact calendar duration (never negative, multi-day safe).
+  const duration = useMemo(
+    () => getDurationParts(experience.startDate, referenceDate),
+    [experience.startDate, referenceDate]
+  );
+  const durationLabel = useMemo(() => formatDurationParts(duration), [duration]);
 
-      const duration = [];
-      if (years > 0) duration.push(`${years}year`);
-      if (months > 0) duration.push(`${months} month`);
-      if (days > 0 && years === 0) duration.push(`${days} day`);
+  // Human readable relative label ("Started 5 days ago", "3 days left", ...).
+  const relativeLabel = useMemo(() => {
+    if (status === "upcoming") {
+      const days = getDaysLeft(experience.startDate);
+      return days === null ? "" : formatDayDiffLabel(days);
+    }
+    const anchor =
+      status === "past" ? referenceDate || experience.startDate : experience.startDate;
+    const days = getDaysLeft(anchor);
+    if (days === null) return "";
+    if (days > 0) return formatDayDiffLabel(days);
+    const verb = status === "past" ? "Ended" : "Started";
+    return days === 0
+      ? `${verb} today`
+      : `${verb} ${formatDayDiffLabel(days).toLowerCase()}`;
+  }, [status, experience, referenceDate]);
 
-      return duration.join(" ") || "0d";
-    },
-    []
+  const meta = STATUS_META[status];
+
+  const handleEdit = useCallback(() => onEdit(experience), [onEdit, experience]);
+  const handleDelete = useCallback(
+    () => experience._id && onDelete(experience._id),
+    [experience._id, onDelete]
   );
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="group p-6 rounded-xl bg-white dark:bg-gray-800 shadow-lg border border-primary_one/20 dark:border-primary_one/30 hover:border-primary_one/40 transition-all"
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="group relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary_one/40 hover:shadow-lg dark:border-white/10 dark:bg-gray-800/70 dark:hover:border-primary_one/40"
     >
-      <div className="flex justify-between items-start gap-4">
-        {/* Left Section */}
-        <div className="flex-1 space-y-3">
-          <div className="flex items-center gap-3">
-            <Icon
-              icon="mdi:office-building"
-              className="text-2xl text-primary_one"
-            />
-            <div>
-              <h3 className="text-xl font-bold text-gray-800 dark:text-white">
-                {experience.companyName}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                {experience.position}
-              </p>
-            </div>
+      {/* Status rail */}
+      <span
+        aria-hidden
+        className={`absolute inset-y-0 left-0 w-1 ${meta.rail} transition-all duration-300 group-hover:w-1.5`}
+      />
+
+      <div className="flex flex-col gap-4 p-5 pl-6 sm:flex-row sm:items-start">
+        {/* Icon */}
+        <div className="hidden h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary_one/10 text-primary_one ring-1 ring-primary_one/20 sm:flex">
+          <Icon icon="mdi:office-building-outline" className="text-2xl" />
+        </div>
+
+        {/* Main content */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h3 className="truncate text-lg font-semibold text-gray-900 dark:text-white">
+              {experience.companyName}
+            </h3>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.badge}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+              {meta.label}
+            </span>
           </div>
 
-          {/* Duration Highlight */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary_one/10 rounded-full">
-            <Icon
-              icon="mdi:clock-outline"
-              className="text-primary_one text-lg"
-            />
-            <span className="text-primary_one font-semibold">
-              {calculateDuration(
-                experience.startDate,
-                experience.endDate,
-                experience.isCurrent
-              )}
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+            {experience.position}
+          </p>
+
+          {/* Dates */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200/70 dark:bg-white/5 dark:text-gray-200 dark:ring-white/10">
+              <Icon
+                icon="mdi:calendar-blank-outline"
+                className="text-base text-primary_one"
+              />
+              {formatDateOnly(experience.startDate)}
             </span>
+            <Icon
+              icon="mdi:arrow-right"
+              className="text-gray-300 dark:text-gray-600"
+            />
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200/70 dark:bg-white/5 dark:text-gray-200 dark:ring-white/10">
+              <Icon
+                icon={
+                  experience.isCurrent
+                    ? "mdi:briefcase-check-outline"
+                    : "mdi:calendar-check-outline"
+                }
+                className="text-base text-primary_one"
+              />
+              {experience.isCurrent
+                ? "Present"
+                : experience.endDate
+                ? formatDateOnly(experience.endDate)
+                : "—"}
+            </span>
+          </div>
+
+          {/* Duration + relative label */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary_one/10 px-3 py-1 text-sm font-semibold text-primary_one">
+              <Icon icon="mdi:clock-outline" className="text-base" />
+              {durationLabel}
+            </span>
+            {relativeLabel && (
+              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                {relativeLabel}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Right Section */}
-        <div className="flex flex-col items-end gap-4">
-          {/* Date Display */}
-          <div className="text-right space-y-1">
-            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-              <Icon icon="mdi:calendar-start" className="flex-shrink-0" />
-              <span className="font-medium">
-                {formatDate(experience.startDate)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-              <Icon icon="mdi:calendar-end" className="flex-shrink-0" />
-              <span className="font-medium">
-                {experience.isCurrent
-                  ? "Present"
-                  : formatDate(experience.endDate)}
-              </span>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-2">
+        {/* Actions */}
+        <div className="flex gap-2 sm:flex-col sm:items-end">
+          <div className="flex gap-2 transition-opacity duration-200 sm:opacity-70 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
             <button
-              onClick={() => onEdit(experience)}
-              className="p-2 hover:bg-primary_one/10 rounded-full transition-colors"
+              type="button"
+              onClick={handleEdit}
+              aria-label={`Edit ${experience.companyName}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-primary_one hover:text-primary_one dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:text-primary_one"
             >
-              <Icon
-                icon="mdi:pencil"
-                className="text-xl text-gray-500 hover:text-primary_one"
-              />
+              <Icon icon="mdi:pencil-outline" className="text-lg" />
+              Edit
             </button>
             <button
-              onClick={() => experience._id && onDelete(experience._id)}
-              className="p-2 hover:bg-red-100 dark:hover:bg-red-900/20 rounded-full transition-colors"
+              type="button"
+              onClick={handleDelete}
+              aria-label={`Delete ${experience.companyName}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-red-400 hover:text-red-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:border-red-400/60 dark:hover:text-red-400"
             >
-              <Icon
-                icon="mdi:trash-can-outline"
-                className="text-xl text-gray-500 hover:text-red-500"
-              />
+              <Icon icon="mdi:trash-can-outline" className="text-lg" />
+              Delete
             </button>
           </div>
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 

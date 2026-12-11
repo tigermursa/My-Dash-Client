@@ -360,22 +360,22 @@ const Home: React.FC = () => {
     circumference - (overall.percentage / 100) * circumference;
 
   return (
-    <div className="min-h-full bg-slate-50/70 dark:bg-gray-900 px-4 py-6 sm:px-6 lg:px-8 mt-14 md:mt-8 lg:mt-0">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-full p-4 md:p-8 mt-14 md:mt-8 lg:mt-0">
+      <div className="max-w-7xl mx-auto space-y-5">
         {/* Top Header */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-gray-400">
               {todayFormatted}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white mt-0.5">
+            <h1 className="ds-page-title mt-0.5">
               Productivity Overview
             </h1>
           </div>
           <button
             type="button"
             onClick={() => navigate("/page-2")}
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-slate-700 dark:text-gray-200 hover:border-primary_one hover:text-primary_one transition-colors"
+            className="ds-btn-primary self-start sm:self-auto text-xs px-3.5 py-2"
           >
             <Icon icon="mdi:format-list-checks" width={16} />
             <span>Open Task Planner</span>
@@ -385,9 +385,10 @@ const Home: React.FC = () => {
         {/* Overall Productivity Hero Card */}
         <section
           aria-label="Overall productivity statistics"
-          className="rounded-2xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 p-5 sm:p-6 shadow-sm"
+          className="relative overflow-hidden rounded-3xl border border-primary_one/25 bg-gradient-to-br from-white to-primary_one/10 dark:from-gray-800 dark:to-primary_one/10 p-5 sm:p-6 shadow-panel"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-primary_one/15 blur-3xl" />
+          <div className="relative flex flex-col lg:flex-row lg:items-center gap-6">
             {/* Circular Ring */}
             <div className="flex items-center gap-5 shrink-0">
               <div className="relative w-24 h-24 flex items-center justify-center">
@@ -443,7 +444,7 @@ const Home: React.FC = () => {
             {/* 4 Key Stat Pills + Overall Progress Bar */}
             <div className="flex-1 min-w-0 space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/60 px-3.5 py-2.5">
+                <div className="rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/60 px-3.5 py-2.5 shadow-sm">
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-gray-400">
                     <span>Total Tasks</span>
                     <Icon icon="mdi:layers-outline" width={15} />
@@ -453,7 +454,7 @@ const Home: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 px-3.5 py-2.5">
+                <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 px-3.5 py-2.5 shadow-sm">
                   <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400">
                     <span>Completed</span>
                     <Icon icon="mdi:check-circle-outline" width={15} />
@@ -463,7 +464,7 @@ const Home: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/60 px-3.5 py-2.5">
+                <div className="rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/60 px-3.5 py-2.5 shadow-sm">
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-gray-400">
                     <span>Pending</span>
                     <Icon icon="mdi:clock-outline" width={15} />
@@ -473,7 +474,7 @@ const Home: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40 px-3.5 py-2.5">
+                <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40 px-3.5 py-2.5 shadow-sm">
                   <div className="flex items-center justify-between text-xs text-amber-700 dark:text-amber-400">
                     <span>Important</span>
                     <Icon icon="mdi:star-outline" width={15} />
@@ -500,7 +501,7 @@ const Home: React.FC = () => {
                   aria-label="Overall task completion percentage"
                 >
                   <div
-                    className="h-full rounded-full bg-primary_one transition-all duration-500 ease-out"
+                    className="h-full rounded-full bg-gradient-to-r from-primary_one to-primary_one/60 transition-all duration-500 ease-out"
                     style={{ width: `${overall.percentage}%` }}
                   />
                 </div>
@@ -529,7 +530,7 @@ const Home: React.FC = () => {
                   key={period.key}
                   type="button"
                   onClick={() => navigate(period.route)}
-                  className="group text-left rounded-xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 p-4 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-gray-600 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
+                  className="ds-card ds-card-hover group text-left p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
@@ -620,7 +621,7 @@ const Home: React.FC = () => {
             {/* Today's Focus */}
             <section
               aria-label="Today's Focus"
-              className="rounded-2xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 p-5 shadow-sm"
+              className="ds-card p-5"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -756,7 +757,7 @@ const Home: React.FC = () => {
             {/* Recent Activity */}
             <section
               aria-label="Recent Activity"
-              className="rounded-2xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 p-5 shadow-sm"
+              className="ds-card p-5"
             >
               <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
                 <Icon
@@ -837,7 +838,7 @@ const Home: React.FC = () => {
             {/* Quick Add Task */}
             <section
               aria-label="Quick Add Task"
-              className="rounded-2xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 p-5 shadow-sm"
+              className="ds-card p-5"
             >
               <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
                 <Icon
@@ -920,7 +921,7 @@ const Home: React.FC = () => {
             {/* Productivity Summary Chart */}
             <section
               aria-label="Productivity Summary"
-              className="rounded-2xl border border-slate-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 p-5 shadow-sm"
+              className="ds-card p-5"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>

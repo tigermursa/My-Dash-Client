@@ -144,7 +144,7 @@ const Dates = () => {
   }
 
   return (
-    <div className="h-full p-4 md:p-6 lg:p-8 dark:bg-gray-900 bg-gray-50 rounded-3xl mt-20 md:mt-10 lg:mt-0 overflow-y-auto scrollbar-none">
+    <div className="h-full p-4 md:p-6 lg:p-8 mt-20 md:mt-10 lg:mt-0 overflow-y-auto scrollbar-none">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -152,7 +152,7 @@ const Dates = () => {
         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6"
       >
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+          <h1 className="ds-page-title">
             Dates & Events
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">

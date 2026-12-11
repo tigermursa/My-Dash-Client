@@ -48,6 +48,14 @@ export const signinUser = async (
   });
 };
 
+// **Demo signin API Call** (demo credentials live server-side only)
+export const demoLoginUser = async () => {
+  return apiRequest<IUser>("/demo-login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+};
+
 // **Signout API Call**
 export const signoutUser = async (): Promise<{ message: string }> => {
   return apiRequest<{ message: string }>("/signout", {
