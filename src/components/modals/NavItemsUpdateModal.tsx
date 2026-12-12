@@ -26,7 +26,7 @@ const ICONS = {
   Streaks: "mdi:fire",
   Dates: "mdi:calendar-clock",
   Ideas: "mdi:lightbulb-outline",
-  Help: "mdi:help-circle-outline",
+  About: "mdi:information-outline",
   "Productivity Dashboard": "mdi:chart-timeline-variant",
   Reminders: "mdi:bell-outline",
   Goals: "mdi:target-outline",

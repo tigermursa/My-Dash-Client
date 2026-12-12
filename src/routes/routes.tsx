@@ -1,32 +1,35 @@
+import { lazy } from "react";
 import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import App from "../App";
 import Home from "../pages/Home";
 
-import Page2 from "../FixedPages/Page2";
-import Page3 from "../FixedPages/Page3";
-import Page4 from "../FixedPages/Page4";
-import Page5 from "../FixedPages/Page5";
-import Page6 from "../FixedPages/Page6";
-
-import Settings from "../pages/Settings";
 import SignIn from "../components/auth/signin";
 import SignUp from "../components/auth/signup";
 import PrivateRoute, { AdminRoute } from "./PrivateRoute";
 import PendingApproval from "../pages/PendingApproval";
 import AccountRejected from "../pages/AccountRejected";
-import AdminDashboard from "../pages/AdminDashboard";
-import Skills from "../FixedPages/Page7";
-import JobTracker from "../FixedPages/Page8";
-import BookList from "../FixedPages/Page9";
-import Experience from "../FixedPages/Page10";
-import Projects from "../FixedPages/Page11";
-import Bookmarks from "../FixedPages/Page12";
-import Dates from "../FixedPages/Page13";
-import Help from "../FixedPages/Page15";
-import FocusWellness from "../FixedPages/Page16";
-import Page14 from "../FixedPages/Page14";
-import Page17 from "../FixedPages/Page17";
+
+// Route-level code splitting: heavy pages (editor, feature pages) load on
+// demand instead of bloating the initial bundle. Home stays static (landing).
+const Page2 = lazy(() => import("../FixedPages/Page2"));
+const Page3 = lazy(() => import("../FixedPages/Page3"));
+const Page4 = lazy(() => import("../FixedPages/Page4"));
+const Page5 = lazy(() => import("../FixedPages/Page5"));
+const Page6 = lazy(() => import("../FixedPages/Page6"));
+const Settings = lazy(() => import("../pages/Settings"));
+const AdminDashboard = lazy(() => import("../pages/AdminDashboard"));
+const Skills = lazy(() => import("../FixedPages/Page7"));
+const JobTracker = lazy(() => import("../FixedPages/Page8"));
+const BookList = lazy(() => import("../FixedPages/Page9"));
+const Experience = lazy(() => import("../FixedPages/Page10"));
+const Projects = lazy(() => import("../FixedPages/Page11"));
+const Bookmarks = lazy(() => import("../FixedPages/Page12"));
+const Dates = lazy(() => import("../FixedPages/Page13"));
+const AboutPage = lazy(() => import("../FixedPages/Page15"));
+const FocusWellness = lazy(() => import("../FixedPages/Page16"));
+const Page14 = lazy(() => import("../FixedPages/Page14"));
+const Page17 = lazy(() => import("../FixedPages/Page17"));
 
 /** Legacy `/page-N` → meaningful URL redirect, preserving query/hash. */
 const LegacyRedirect: React.FC<{ to: string }> = ({ to }) => {
@@ -63,7 +66,7 @@ const router = createBrowserRouter([
       { path: "/bookmarks", element: <Bookmarks /> },
       { path: "/dates", element: <Dates /> },
       { path: "/ideas", element: <Page14 /> },
-      { path: "/help", element: <Help /> },
+      { path: "/about", element: <AboutPage /> },
       {
         path: "/focus",
         element: <FocusWellness />,
@@ -103,7 +106,8 @@ const router = createBrowserRouter([
       { path: "/page-12", ...legacyRedirects("/bookmarks") },
       { path: "/page-13", ...legacyRedirects("/dates") },
       { path: "/page-14", ...legacyRedirects("/ideas") },
-      { path: "/page-15", ...legacyRedirects("/help") },
+      { path: "/page-15", ...legacyRedirects("/about") },
+      { path: "/help", ...legacyRedirects("/about") },
     ],
   },
   {

@@ -1,6 +1,7 @@
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
 import { fadeIn, staggerContainer } from "../../utils/motions";
+import { APP_NAME, APP_VERSION_LABEL } from "../../config/appInfo";
 
 const HIGHLIGHTS = [
   { icon: "mdi:shield-check-outline", label: "Stay organized" },
@@ -33,19 +34,22 @@ const About = () => {
             aria-hidden
             className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-primary_one/10 blur-3xl"
           />
-          <Icon
-            icon="mdi:help-circle-outline"
-            className="relative text-6xl sm:text-7xl text-primary_one mx-auto"
-          />
+          <span className="relative mx-auto flex h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem] items-center justify-center rounded-3xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
+            <Icon icon="simple-icons:ericsson" className="text-3xl sm:text-4xl" />
+          </span>
           <motion.h1
             variants={fadeIn("up", 0.3)}
-            className="relative text-2xl sm:text-4xl font-bold text-primary_one mt-4"
+            className="relative flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-3xl sm:text-5xl font-extrabold tracking-wide text-primary_one mt-5"
           >
-            Welcome to Mydash
+            {APP_NAME}
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary_one px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm sm:text-sm">
+              <Icon icon="mdi:tag-outline" className="text-sm" />
+              {APP_VERSION_LABEL}
+            </span>
           </motion.h1>
           <motion.p
             variants={fadeIn("up", 0.4)}
-            className="relative text-gray-600 dark:text-gray-300 mt-2 text-base sm:text-lg"
+            className="relative text-gray-600 dark:text-gray-300 mt-3 text-base sm:text-lg"
           >
             Your personal dashboard to boost and maintain your progress.
           </motion.p>
@@ -70,8 +74,8 @@ const About = () => {
               make your life easier.
             </p>
             <p>
-              If you ever feel stuck or need assistance, don't hesitate to reach
-              out. We're here to help!
+              A single personal space to plan your days, track your progress,
+              and keep everything important in one place.
             </p>
           </div>
 
@@ -97,7 +101,7 @@ const About = () => {
             <span className="w-9 h-9 rounded-xl bg-primary_one/10 text-primary_one flex items-center justify-center shrink-0">
               <Icon icon="mdi:account-circle-outline" className="text-xl" />
             </span>
-            Need Help? Contact Us
+            Get in Touch
           </h2>
 
           <div className="flex items-center gap-4 pb-5 mb-5 border-b border-gray-100 dark:border-gray-700">
@@ -158,7 +162,8 @@ const About = () => {
           variants={fadeIn("up", 0.55)}
           className="text-center text-sm text-gray-400 dark:text-gray-500 pb-2"
         >
-          © {new Date().getFullYear()} Mydash. All rights reserved.
+          © {new Date().getFullYear()} {APP_NAME} · {APP_VERSION_LABEL}. All
+          rights reserved.
         </motion.p>
       </div>
     </motion.div>

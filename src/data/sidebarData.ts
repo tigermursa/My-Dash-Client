@@ -30,9 +30,9 @@ const navItems = [
   },
   {
     id: "6",
-    name: "Help",
-    icon: "mdi:help-circle",
-    href: "/year",
+    name: "About",
+    icon: "mdi:information-outline",
+    href: "/about",
     group: "support",
   },
   {
@@ -96,7 +96,7 @@ const navItems = [
     id: "15",
     name: "Your Page",
     icon: "mdi:page-next",
-    href: "/help",
+    href: "/about",
     group: "general",
   },
 ];
