@@ -11,6 +11,7 @@ import { NavItem } from "../types/NavTypes";
 import useAuth from "../hooks/useAuth";
 import NavItemsUpdateModal from "../components/modals/NavItemsUpdateModal";
 import ColorPicker from "../components/Ui/ColorPicker/ColorPicker";
+import ProfileSettings from "../components/Settings/ProfileSettings";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -83,9 +84,21 @@ const Settings = () => {
         <ColorPicker />
       </div>
 
+      <ProfileSettings />
+
+      <h2 className="mt-6 flex items-center gap-2 px-1 text-sm font-bold text-gray-800 dark:text-gray-100">
+        <Icon icon="mdi:view-grid-outline" className="text-primary_one" />
+        Navigation visibility
+      </h2>
+      <p className="px-1 pt-0.5 text-xs text-gray-500 dark:text-gray-400">
+        Toggle any item — including Focus &amp; Wellness and Salah Tracker
+        (Wellness group) — to show or hide it in the sidebar. Turning a
+        feature off also blocks its page; saved data is kept.
+      </p>
+
       <div className=" bg-gray-50 dark:bg-gray-900 mt-3">
-        <div className="ds-card overflow-hidden">
-          <table className="min-w-full table-auto text-sm">
+        <div className="ds-card overflow-x-auto">
+          <table className="min-w-[480px] w-full table-auto text-sm">
             <thead>
               <tr className="bg-gradient-to-r from-primary_one/15 to-primary_one/5 dark:from-primary_one/20 dark:to-transparent text-gray-700 dark:text-gray-200">
                 <th className="px-6 py-3 text-left">ID</th>

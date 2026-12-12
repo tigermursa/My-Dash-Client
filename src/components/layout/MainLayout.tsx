@@ -1,15 +1,19 @@
 import Sidebar from "./Sidebar";
 import { useWaterReminderEngine } from "../../hooks/useWaterReminder";
 import { usePomodoroEngine } from "../../hooks/usePomodoro";
+import useNavFeature from "../../hooks/useNavFeature";
 
 export default function MainLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // Background engines keep running while navigating / tab is in background
-  useWaterReminderEngine();
-  usePomodoroEngine();
+  // Background engines keep running while navigating / tab is in background.
+  // Disabled entirely when Focus & Wellness is off in Settings (nav toggle);
+  // timer/reminder preferences in localStorage are preserved.
+  const { enabled: focusEnabled } = useNavFeature("/focus");
+  useWaterReminderEngine(focusEnabled);
+  usePomodoroEngine(focusEnabled);
 
   return (
     <div className="flex h-screen bg-transparent transition-colors duration-200">

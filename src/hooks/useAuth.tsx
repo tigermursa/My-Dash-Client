@@ -23,6 +23,8 @@ const useAuth = () => {
         role: data.data.role ?? "user",
         status: data.data.status ?? "approved",
         profileImage: data.data.profileImage,
+        profileImagePublicId: data.data.profileImagePublicId,
+        salahTrackerEnabled: data.data.salahTrackerEnabled ?? true,
       }
     : null;
 

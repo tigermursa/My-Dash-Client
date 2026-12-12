@@ -13,8 +13,9 @@ import {
  * app stays open in any tab/page — including background tabs, where
  * setInterval still runs (throttled) in modern browsers.
  */
-export function useWaterReminderEngine() {
+export function useWaterReminderEngine(featureEnabled = true) {
   useEffect(() => {
+    if (!featureEnabled) return;
     const check = () => {
       const settings = loadWaterSettings();
       if (!settings.enabled) return;
@@ -51,7 +52,7 @@ export function useWaterReminderEngine() {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [featureEnabled]);
 }
 
 /** Fire a reminder immediately (used by the "Remind now" button). */

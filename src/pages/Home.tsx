@@ -13,7 +13,15 @@ import {
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import useAuth from "../hooks/useAuth";
+import useNavFeature from "../hooks/useNavFeature";
 import { taskAPI } from "../lib/planApi";
+import {
+  useGetAllDateEvents,
+  Event as DateEventItem,
+} from "../lib/eventApi";
+import { useSalahRecord } from "../lib/salahApi";
+import { todayString } from "../types/SalahTypes";
+import { getDaysLeft, formatDaysLeftLabel } from "../utils/dateUtils";
 import { AllTasks, TaskPeriod } from "../types/PlanTypes";
 import SimpleLoader from "../components/Ui/Loader/SimpleLoader";
 
@@ -29,28 +37,28 @@ const PERIOD_META: PeriodMeta[] = [
   {
     key: "todo",
     label: "Today",
-    route: "/page-2",
+    route: "/todo",
     icon: "mdi:calendar-today",
     barColor: "bg-sky-500",
   },
   {
     key: "week",
     label: "This Week",
-    route: "/page-4",
+    route: "/week",
     icon: "mdi:calendar-week",
     barColor: "bg-indigo-500",
   },
   {
     key: "month",
     label: "This Month",
-    route: "/page-5",
+    route: "/month",
     icon: "mdi:calendar-month",
     barColor: "bg-emerald-500",
   },
   {
     key: "year",
     label: "This Year",
-    route: "/page-6",
+    route: "/year",
     icon: "mdi:calendar-star",
     barColor: "bg-violet-500",
   },
@@ -107,6 +115,33 @@ const Home: React.FC = () => {
     queryFn: () => taskAPI.getTasks(userId),
     enabled: !!userId,
   });
+
+  // Upcoming dates (shared ["events", userId] cache with the Dates page).
+  // NOTE: eventApi types the response as Event[] but the BE actually wraps
+  // it as { dateEvents: [...] } — unwrap defensively like Page13 does.
+  const { data: dateEventsResponse } = useGetAllDateEvents(userId);
+  const upcomingDates = useMemo(() => {
+    const dateEvents: DateEventItem[] = Array.isArray(dateEventsResponse)
+      ? dateEventsResponse
+      : ((dateEventsResponse as unknown as { dateEvents?: DateEventItem[] })
+          ?.dateEvents ?? []);
+    return dateEvents
+      .map((e) => ({ ...e, daysLeft: getDaysLeft(e.eventDate) }))
+      .filter(
+        (e): e is typeof e & { daysLeft: number } =>
+          e.daysLeft !== null && e.daysLeft >= 0,
+      )
+      .sort((a, b) => a.daysLeft - b.daysLeft)
+      .slice(0, 3);
+  }, [dateEventsResponse]);
+
+  // Today's Salah (shared ["salah", today] cache; only when feature is on)
+  const { enabled: salahEnabled } = useNavFeature("/salah-tracker");
+  const { enabled: focusEnabled } = useNavFeature("/focus");
+  const { data: salahToday } = useSalahRecord(todayString(), salahEnabled);
+  const salahPrayedCount = salahToday
+    ? Object.values(salahToday.prayers).filter((s) => s === "prayed").length
+    : 0;
 
   // Deduplicate by id so overall stats never double-count
   const tasks = useMemo(() => {
@@ -359,23 +394,47 @@ const Home: React.FC = () => {
   const strokeDashoffset =
     circumference - (overall.percentage / 100) * circumference;
 
+  const quickActions = [
+    { label: "Add Todo", icon: "mdi:clipboard-plus-outline", route: "/todo" },
+    { label: "Create Note", icon: "mdi:note-plus-outline", route: "/notes" },
+    { label: "Add Idea", icon: "mdi:lightbulb-outline", route: "/ideas" },
+    { label: "Add Job", icon: "mdi:briefcase-plus-outline", route: "/jobs" },
+    { label: "Skills", icon: "mdi:school-outline", route: "/skills" },
+    { label: "Projects", icon: "mdi:code-braces-box", route: "/projects" },
+    ...(salahEnabled
+      ? [{ label: "Salah", icon: "mdi:mosque", route: "/salah-tracker" }]
+      : []),
+    ...(focusEnabled
+      ? [{ label: "Focus", icon: "mdi:timer-sand", route: "/focus" }]
+      : []),
+  ];
+
   return (
     <div className="min-h-full p-4 md:p-8 mt-14 md:mt-8 lg:mt-0">
       <div className="max-w-7xl mx-auto space-y-5">
-        {/* Top Header */}
+        {/* Top Header: personalized greeting */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-gray-400">
               {todayFormatted}
             </p>
-            <h1 className="ds-page-title mt-0.5">
-              Productivity Overview
+            <h1 className="ds-page-title mt-0.5 truncate">
+              {(() => {
+                const h = new Date().getHours();
+                const part =
+                  h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+                const firstName = user?.username?.split(" ")[0]?.trim();
+                return firstName ? `${part}, ${firstName}` : part;
+              })()}
             </h1>
+            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+              Here&apos;s your productivity overview for today.
+            </p>
           </div>
           <button
             type="button"
-            onClick={() => navigate("/page-2")}
-            className="ds-btn-primary self-start sm:self-auto text-xs px-3.5 py-2"
+            onClick={() => navigate("/todo")}
+            className="ds-btn-primary self-start sm:self-auto text-xs px-3.5 py-2 shrink-0"
           >
             <Icon icon="mdi:format-list-checks" width={16} />
             <span>Open Task Planner</span>
@@ -614,6 +673,30 @@ const Home: React.FC = () => {
           </div>
         </section>
 
+        {/* Quick Actions */}
+        <section aria-label="Quick actions" className="space-y-3">
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-gray-200">
+            Quick Actions
+          </h2>
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+            {quickActions.map((action) => (
+              <button
+                key={action.label}
+                type="button"
+                onClick={() => navigate(action.route)}
+                className="ds-card ds-card-hover flex flex-col items-center gap-1.5 px-2 py-3.5 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary_one/10 text-primary_one">
+                  <Icon icon={action.icon} width={20} />
+                </span>
+                <span className="text-[11px] font-semibold leading-tight text-slate-700 dark:text-gray-200">
+                  {action.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
         {/* Main Workspace Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Today's Focus + Recent Activity */}
@@ -639,7 +722,7 @@ const Home: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate("/page-2")}
+                  onClick={() => navigate("/todo")}
                   className="text-xs font-medium text-primary_one hover:underline"
                 >
                   View all
@@ -916,6 +999,102 @@ const Home: React.FC = () => {
                   </button>
                 </div>
               </form>
+            </section>
+
+            {/* Today's Salah (only when the feature is enabled) */}
+            {salahEnabled && (
+              <section aria-label="Today's Salah" className="ds-card p-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Icon icon="mdi:mosque" width={18} className="text-primary_one" />
+                    Today&apos;s Salah
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/salah-tracker")}
+                    className="text-xs font-medium text-primary_one hover:underline"
+                  >
+                    Open tracker
+                  </button>
+                </div>
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="flex gap-1" aria-hidden>
+                    {Object.values(salahToday?.prayers ?? {}).map((s, i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          s === "prayed"
+                            ? "bg-emerald-500"
+                            : s === "missed"
+                              ? "bg-red-500"
+                              : "bg-slate-300 dark:bg-gray-600"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-gray-300">
+                    <strong className="text-slate-900 dark:text-white">
+                      {salahPrayedCount}/5
+                    </strong>{" "}
+                    prayed today
+                  </p>
+                </div>
+              </section>
+            )}
+
+            {/* Upcoming Dates */}
+            <section aria-label="Upcoming dates" className="ds-card p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Icon
+                    icon="mdi:calendar-clock"
+                    width={18}
+                    className="text-primary_one"
+                  />
+                  Upcoming Dates
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => navigate("/dates")}
+                  className="text-xs font-medium text-primary_one hover:underline"
+                >
+                  View all
+                </button>
+              </div>
+              {upcomingDates.length === 0 ? (
+                <p className="mt-3 text-xs text-slate-500 dark:text-gray-400">
+                  Nothing upcoming — add a date to see it here.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {upcomingDates.map((event) => (
+                    <li key={event._id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/dates")}
+                        className="flex w-full items-center gap-3 rounded-xl border border-slate-100 dark:border-gray-700/60 bg-slate-50/60 dark:bg-gray-900/40 px-3 py-2.5 text-left transition hover:border-primary_one/40"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary_one/10 text-primary_one">
+                          <Icon icon="mdi:calendar-heart" width={18} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-slate-800 dark:text-gray-100">
+                            {event.eventName}
+                          </span>
+                          <span className="block text-[11px] text-slate-500 dark:text-gray-400">
+                            {formatDaysLeftLabel(event.daysLeft)}
+                          </span>
+                        </span>
+                        <Icon
+                          icon="mdi:chevron-right"
+                          width={16}
+                          className="shrink-0 text-slate-400"
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             {/* Productivity Summary Chart */}

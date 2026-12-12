@@ -151,7 +151,7 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
     setActiveView(storageKey);
   }, [storageKey]);
 
-  // The Pending Tasks tab exists only on the Todo page (/page-2).
+  // The Pending Tasks tab exists only on the Todo page (/todo).
   const showPendingTab = storageKey === "todo";
   const isPendingView = showPendingTab && activeView === "pending";
   const activePeriod: TaskPeriod = isPendingView ? "todo" : (activeView as TaskPeriod);

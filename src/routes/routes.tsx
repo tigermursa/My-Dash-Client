@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import App from "../App";
 import Home from "../pages/Home";
@@ -26,6 +26,15 @@ import Dates from "../FixedPages/Page13";
 import Help from "../FixedPages/Page15";
 import FocusWellness from "../FixedPages/Page16";
 import Page14 from "../FixedPages/Page14";
+import Page17 from "../FixedPages/Page17";
+
+/** Legacy `/page-N` → meaningful URL redirect, preserving query/hash. */
+const LegacyRedirect: React.FC<{ to: string }> = ({ to }) => {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${hash}`} replace />;
+};
+
+const legacyRedirects = (to: string) => ({ element: <LegacyRedirect to={to} /> });
 
 const router = createBrowserRouter([
   {
@@ -40,69 +49,28 @@ const router = createBrowserRouter([
         index: true,
         element: <Home />,
       },
-      {
-        path: "/page-1",
-        element: <Home />,
-      },
-      {
-        path: "/page-2",
-        element: <Page2 />,
-      },
-      {
-        path: "/page-3",
-        element: <Page3 />,
-      },
-      {
-        path: "/page-4",
-        element: <Page4 />,
-      },
-      {
-        path: "/page-5",
-        element: <Page5 />,
-      },
-      {
-        path: "/page-6",
-        element: <Page6 />,
-      },
-      {
-        path: "/page-7",
-        element: <Skills />,
-      },
-      {
-        path: "/page-8",
-        element: <JobTracker />,
-      },
-      {
-        path: "/page-9",
-        element: <BookList />,
-      },
-      {
-        path: "/page-10",
-        element: <Experience />,
-      },
-      {
-        path: "/page-11",
-        element: <Projects />,
-      },
-      {
-        path: "/page-12",
-        element: <Bookmarks />,
-      },
-      {
-        path: "/page-13",
-        element: <Dates />,
-      },
-      {
-        path: "/page-14",
-        element: <Page14 />,
-      },
-      {
-        path: "/page-15",
-        element: <Help />,
-      },
+      // Meaningful routes
+      { path: "/todo", element: <Page2 /> },
+      { path: "/notes", element: <Page3 /> },
+      { path: "/week", element: <Page4 /> },
+      { path: "/month", element: <Page5 /> },
+      { path: "/year", element: <Page6 /> },
+      { path: "/skills", element: <Skills /> },
+      { path: "/jobs", element: <JobTracker /> },
+      { path: "/books", element: <BookList /> },
+      { path: "/experience", element: <Experience /> },
+      { path: "/projects", element: <Projects /> },
+      { path: "/bookmarks", element: <Bookmarks /> },
+      { path: "/dates", element: <Dates /> },
+      { path: "/ideas", element: <Page14 /> },
+      { path: "/help", element: <Help /> },
       {
         path: "/focus",
         element: <FocusWellness />,
+      },
+      {
+        path: "/salah-tracker",
+        element: <Page17 />,
       },
       {
         path: "/settings",
@@ -120,6 +88,22 @@ const router = createBrowserRouter([
           </AdminRoute>
         ),
       },
+      // Backward-compatible redirects from legacy /page-N URLs
+      { path: "/page-1", ...legacyRedirects("/") },
+      { path: "/page-2", ...legacyRedirects("/todo") },
+      { path: "/page-3", ...legacyRedirects("/notes") },
+      { path: "/page-4", ...legacyRedirects("/week") },
+      { path: "/page-5", ...legacyRedirects("/month") },
+      { path: "/page-6", ...legacyRedirects("/year") },
+      { path: "/page-7", ...legacyRedirects("/skills") },
+      { path: "/page-8", ...legacyRedirects("/jobs") },
+      { path: "/page-9", ...legacyRedirects("/books") },
+      { path: "/page-10", ...legacyRedirects("/experience") },
+      { path: "/page-11", ...legacyRedirects("/projects") },
+      { path: "/page-12", ...legacyRedirects("/bookmarks") },
+      { path: "/page-13", ...legacyRedirects("/dates") },
+      { path: "/page-14", ...legacyRedirects("/ideas") },
+      { path: "/page-15", ...legacyRedirects("/help") },
     ],
   },
   {

@@ -130,12 +130,20 @@ const finishPhase = (counted: boolean) => {
   setState(nextPhaseAfter(finished, state.completedFocus, settings, counted));
 };
 
+/** Feature gate: when Focus & Wellness is disabled in Settings, the
+ *  background tick becomes a no-op (timer state/preferences are preserved). */
+let pomodoroEngineEnabled = true;
+export const setPomodoroEngineEnabled = (enabled: boolean) => {
+  pomodoroEngineEnabled = enabled;
+};
+
 /** Timestamp-based engine; idempotent (safe under StrictMode double-mount). */
 export const ensurePomodoroEngine = () => {
   if (engineStarted) return;
   engineStarted = true;
 
   const tick = () => {
+    if (!pomodoroEngineEnabled) return;
     if (state.status !== "running" || !state.endsAt) return;
     if (Date.now() < state.endsAt) return;
     // Catch up (tab was backgrounded/closed): finish the elapsed phase.
@@ -208,10 +216,11 @@ export function usePomodoroState(): PomodoroState {
 }
 
 /** Mounted once in MainLayout so the timer survives navigation. */
-export function usePomodoroEngine() {
+export function usePomodoroEngine(featureEnabled = true) {
   useEffect(() => {
-    ensurePomodoroEngine();
-  }, []);
+    setPomodoroEngineEnabled(featureEnabled);
+    if (featureEnabled) ensurePomodoroEngine();
+  }, [featureEnabled]);
 }
 
 export function remainingPomodoroMs(s: PomodoroState): number {

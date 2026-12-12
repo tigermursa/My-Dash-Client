@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
+import { Navigate } from "react-router-dom";
 import { fadeIn, staggerContainer } from "../utils/motions";
 import WaterReminder from "../components/Focus/WaterReminder";
 import PomodoroTimer from "../components/Focus/PomodoroTimer";
+import useNavFeature from "../hooks/useNavFeature";
 
-const FocusWellness = () => (
+const FocusWellnessContent = () => (
   <motion.div
     initial="hidden"
     animate="show"
@@ -34,5 +36,28 @@ const FocusWellness = () => (
     </div>
   </motion.div>
 );
+
+/**
+ * Focus & Wellness page (`/focus`). Visibility is managed in Settings via
+ * the nav table (Wellness group): when its row is off, direct navigation
+ * redirects home and the background engines stop (preferences preserved).
+ */
+const FocusWellness = () => {
+  const { enabled, isLoading } = useNavFeature("/focus");
+
+  if (isLoading) {
+    return (
+      <p className="flex h-full items-center justify-center gap-2 text-sm text-gray-400">
+        <Icon icon="mdi:loading" className="animate-spin text-xl" /> Loading…
+      </p>
+    );
+  }
+
+  if (!enabled) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <FocusWellnessContent />;
+};
 
 export default FocusWellness;

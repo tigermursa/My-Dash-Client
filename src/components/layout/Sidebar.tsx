@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -26,8 +27,21 @@ export default function Sidebar() {
     refetchOnReconnect: true,
   });
 
-  const isActive = (href: string) =>
-    pathname === href || (href === "/page-1" && pathname === "/");
+  const isActive = (href: string) => pathname === href;
+
+  // Mobile drawer state: closes on navigation; locks body scroll while open.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
 
   const navLinkClass = (active: boolean) =>
     `group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] leading-6 transition-all duration-200 ${
@@ -137,31 +151,8 @@ export default function Sidebar() {
             </div>
           ))}
 
-          {/* Focus & Wellness (permanent feature link) */}
-          <div className="mt-5">
-            <div className="mb-1.5 flex items-center gap-2 px-2">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                Wellness
-              </h2>
-              <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
-            </div>
-            <Link
-              to="/focus"
-              aria-current={pathname === "/focus" ? "page" : undefined}
-              className={navLinkClass(pathname === "/focus")}
-            >
-              {pathname === "/focus" && (
-                <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
-              )}
-              <Icon
-                icon="mdi:timer-sand"
-                className={navIconTile(pathname === "/focus")}
-                width={20}
-                height={20}
-              />
-              <p>Focus &amp; Wellness</p>
-            </Link>
-          </div>
+          {/* Focus & Wellness + Salah Tracker render from the DB nav items
+              above (Wellness group, Settings-managed) like all other links. */}
 
           {user?.role === "admin" && (
             <div className="mt-5">
@@ -194,15 +185,17 @@ export default function Sidebar() {
         {/* User footer */}
         <div className="m-3 mt-1 flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white/70 p-3 shadow-sm dark:border-gray-700/60 dark:bg-white/5">
           <div className="relative shrink-0">
-            <img
-              src={
-                user?.role === "admin"
-                  ? "https://res.cloudinary.com/dvwmhlyd6/image/upload/v1737659925/ih651x0p8ojr5zrhogjq.png"
-                  : "https://cdn.pixabay.com/photo/2024/03/15/19/51/ai-generated-8635685_960_720.png"
-              }
-              alt="User"
-              className="h-11 w-11 rounded-full object-cover ring-2 ring-primary_one/60"
-            />
+            {user?.profileImage ? (
+              <img
+                src={user.profileImage}
+                alt={user.username || "User profile"}
+                className="h-11 w-11 rounded-full object-cover ring-2 ring-primary_one/60"
+              />
+            ) : (
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-base font-bold text-white ring-2 ring-primary_one/60">
+                {(user?.username?.charAt(0) || "?").toUpperCase()}
+              </span>
+            )}
             {user?.role === "admin" && (
               <span className="absolute -top-3 left-4 rotate-12">
                 <Icon
@@ -215,17 +208,17 @@ export default function Sidebar() {
 
           <div className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
-              {user?.username ?? "Nazuku"}
+              {user?.username || "—"}
             </span>
             {user?.role === "demo" ? (
               <span className="mt-0.5 inline-block rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
                 Demo Mode
               </span>
-            ) : (
+            ) : user?.role ? (
               <span className="block truncate text-xs capitalize text-gray-400 dark:text-gray-500">
-                {user?.role ?? "user"}
+                {user.role}
               </span>
-            )}
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
@@ -246,10 +239,140 @@ export default function Sidebar() {
         </div>
       </aside>
 
+      {/* Mobile drawer (hamburger) */}
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm lg:hidden"
+        />
+      )}
+      <div
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-y-0 left-0 z-[70] flex w-80 max-w-[85vw] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out dark:bg-gray-950 lg:hidden ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+      >
+        <div className="flex items-center justify-between px-4 pb-2 pt-4">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
+            <Icon icon="simple-icons:ericsson" width="18" height="18" />
+          </span>
+          <span className="text-lg font-semibold bebas-neue-regular text-gray-900 dark:text-white">
+            My D<span className="text-primary_one">a</span>sh
+          </span>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileOpen(false)}
+            className="rounded-lg p-2 text-gray-500 transition hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-300"
+          >
+            <Icon icon="mdi:close" className="text-xl" />
+          </button>
+        </div>
+
+        <nav className="ds-scroll flex-1 overflow-y-auto px-3 pb-3">
+          {Object.entries(groupedNavItems).map(([group, items]) => (
+            <div key={group} className="mt-4 first:mt-1">
+              <div className="mb-1.5 flex items-center gap-2 px-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {group.replace(/-/g, " ")}
+                </h2>
+                <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
+              </div>
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.id}
+                      to={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={navLinkClass(active)}
+                    >
+                      {active && (
+                        <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
+                      )}
+                      <Icon
+                        icon={item.icon}
+                        className={navIconTile(active)}
+                        width={20}
+                        height={20}
+                      />
+                      <p className="truncate">{item.name}</p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {user?.role === "admin" && (
+            <div className="mt-4">
+              <Link
+                to="/admin"
+                aria-current={pathname === "/admin" ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass(pathname === "/admin")}
+              >
+                <Icon
+                  icon="mdi:shield-account-outline"
+                  className={navIconTile(pathname === "/admin")}
+                  width={20}
+                  height={20}
+                />
+                <p>Admin Panel</p>
+              </Link>
+            </div>
+          )}
+        </nav>
+
+        {/* Drawer user footer */}
+        <div className="m-3 mt-1 flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white/70 p-3 dark:border-gray-700/60 dark:bg-white/5">
+          {user?.profileImage ? (
+            <img
+              src={user.profileImage}
+              alt={user.username || "User profile"}
+              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-primary_one/60"
+            />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-sm font-bold text-white ring-2 ring-primary_one/60">
+              {(user?.username?.charAt(0) || "?").toUpperCase()}
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
+              {user?.username || "—"}
+            </span>
+            <span className="block truncate text-xs capitalize text-gray-400 dark:text-gray-500">
+              {user?.role || ""}
+            </span>
+          </div>
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            onClick={() => setMobileOpen(false)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-primary_one/10 hover:text-primary_one"
+          >
+            <Icon icon="mdi:cog" className="h-5 w-5" />
+          </Link>
+          <LogoutButton />
+        </div>
+      </div>
+
       {/* Mobile Header */}
       <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-r from-primary_one to-primary_one/75 shadow-md lg:hidden">
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/20 text-white transition hover:bg-white/30"
+            >
+              <Icon icon="mdi:menu" className="text-2xl" />
+            </button>
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white">
               <Icon icon="simple-icons:ericsson" width="18" height="18" />
             </span>
