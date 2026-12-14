@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import useAuth from "../../hooks/useAuth";
 import { taskAPI } from "../../lib/planApi";
 import { AllTasks, TaskPeriod } from "../../types/PlanTypes";
-import SimpleLoader from "../Ui/Loader/SimpleLoader";
+import { ListSkeleton } from "../Ui/Loader/Skeletons";
 import TaskProgressCard from "./TaskProgressCard";
 import TaskItemCard from "./TaskItemCard";
 import PendingTaskCard from "./PendingTaskCard";
@@ -570,10 +570,14 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
     [allTasks, todayISO, transferToTodayMutation]
   );
 
+  const activeTodoCount = (tasksByPeriod.todo ?? []).filter(
+    (t) => !t.isCompleted,
+  ).length;
+
   if (isLoading) {
     return (
-      <div className="p-8 flex items-center justify-center">
-        <SimpleLoader />
+      <div className="mx-auto w-full max-w-6xl p-4 md:p-6">
+        <ListSkeleton rows={6} />
       </div>
     );
   }
@@ -609,6 +613,26 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
             </p>
           )}
         </div>
+
+        {user?.isDemo && (
+          <div
+            role="note"
+            className="rounded-xl border border-primary_one/30 bg-primary_one/5 px-4 py-3 text-sm text-gray-700 dark:text-gray-200"
+          >
+            {activeView === "todo" ? (
+              activeTodoCount >= 4 ? (
+                <p>You have reached the maximum of 4 Todo items available in Demo Mode.</p>
+              ) : (
+                <p>Demo Limit: {activeTodoCount}/4 Tasks Used</p>
+              )
+            ) : (
+              <p>
+                Demo Mode: Weekly, Monthly and Yearly Todo are read-only.
+                You can still add and manage today's Todo items.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Time Period Tabs */}
         <nav

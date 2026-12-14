@@ -135,7 +135,13 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
     x: number;
     y: number;
     text: string;
+    /** Index of the existing text element being edited, or null for new text. */
+    editIndex: number | null;
   } | null>(null);
+  // Ref mirror so blur/Escape/Enter handlers always see the live draft and
+  // cannot double-commit or resurrect a cancelled draft.
+  const textDraftRef = useRef(textDraft);
+  textDraftRef.current = textDraft;
 
   const elements = value.elements;
   const elementsRef = useRef(elements);
@@ -241,13 +247,35 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (textDraft) return;
+    if (textDraftRef.current) return;
     const pos = toLogical(e);
-    canvasRef.current?.setPointerCapture(e.pointerId);
     if (tool === "text") {
-      setTextDraft({ x: pos[0], y: pos[1], text: "" });
+      // Prevent the default mousedown focus change: without this, focus
+      // falls to the tabIndex=0 wrapper div right after the input mounts,
+      // blurring (and instantly discarding) it before the user can type.
+      e.preventDefault();
+      // Clicking an existing text element edits it in place.
+      const els = elementsRef.current;
+      for (let i = els.length - 1; i >= 0; i--) {
+        const el = els[i];
+        if (el.type !== "text") continue;
+        const fontPx = Math.min(64, Math.max(16, el.width * 5));
+        const w = Math.max(24, el.text.length * fontPx * 0.62);
+        if (
+          pos[0] >= el.x - 6 &&
+          pos[0] <= el.x + w + 6 &&
+          pos[1] >= el.y - 6 &&
+          pos[1] <= el.y + fontPx + 8
+        ) {
+          setColor(el.color);
+          setTextDraft({ x: el.x, y: el.y, text: el.text, editIndex: i });
+          return;
+        }
+      }
+      setTextDraft({ x: pos[0], y: pos[1], text: "", editIndex: null });
       return;
     }
+    canvasRef.current?.setPointerCapture(e.pointerId);
     drawingRef.current = true;
     startRef.current = pos;
     if (tool === "pen" || tool === "eraser") {
@@ -327,19 +355,39 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
   };
 
   const commitText = () => {
-    if (textDraft && textDraft.text.trim()) {
+    const draft = textDraftRef.current;
+    // Clear first: a following blur (after Enter) must not commit twice,
+    // and a cancelled (Escape) draft must never commit on blur.
+    textDraftRef.current = null;
+    setTextDraft(null);
+    if (!draft) return;
+    const text = draft.text.trim().slice(0, 200);
+    const els = elementsRef.current;
+    if (draft.editIndex !== null && els[draft.editIndex]) {
+      if (!text) {
+        // Editing down to empty removes the element.
+        commit(els.filter((_, i) => i !== draft.editIndex));
+      } else {
+        commit(
+          els.map((el, i) =>
+            i === draft.editIndex
+              ? { ...el, color, width, x: draft.x, y: draft.y, text }
+              : el,
+          ),
+        );
+      }
+      return;
+    }
+    if (text) {
       commit([
-        ...elementsRef.current,
-        {
-          type: "text",
-          color,
-          width,
-          x: textDraft.x,
-          y: textDraft.y,
-          text: textDraft.text.trim().slice(0, 200),
-        },
+        ...els,
+        { type: "text", color, width, x: draft.x, y: draft.y, text },
       ]);
     }
+  };
+
+  const cancelText = () => {
+    textDraftRef.current = null;
     setTextDraft(null);
   };
 
@@ -511,7 +559,10 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
         <canvas
           ref={canvasRef}
           className="h-full w-full touch-none"
-          style={{ cursor: tool === "eraser" ? "cell" : "crosshair" }}
+          style={{
+            cursor:
+              tool === "text" ? "text" : tool === "eraser" ? "cell" : "crosshair",
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -526,7 +577,7 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
             onBlur={commitText}
             onKeyDown={(e) => {
               if (e.key === "Enter") commitText();
-              if (e.key === "Escape") setTextDraft(null);
+              if (e.key === "Escape") cancelText();
               e.stopPropagation();
             }}
             placeholder="Type text, Enter to place"

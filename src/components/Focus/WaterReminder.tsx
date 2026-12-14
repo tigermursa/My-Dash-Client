@@ -10,6 +10,7 @@ import {
   formatInMinutes,
   getNotificationPermission,
   isWithinWindow,
+  playWaterSound,
   type NotificationPermissionState,
 } from "../../lib/focusSettings";
 
@@ -222,6 +223,52 @@ const WaterReminder: React.FC = () => {
           >
             <Icon icon="mdi:bell-outline" /> Enable notifications
           </button>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium dark:text-gray-200">
+              Reminder sound
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Play a short chime with each reminder. Browsers only allow
+              sound after you've interacted with the page at least once.
+            </p>
+          </div>
+          <Toggle
+            label="Reminder sound"
+            checked={water.sound !== false}
+            onChange={(v) => updateWater({ sound: v })}
+          />
+        </div>
+        {water.sound !== false && (
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <Icon icon="mdi:volume-high" className="text-lg" />
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round((water.soundVolume ?? 0.8) * 100)}
+                onChange={(e) =>
+                  updateWater({
+                    soundVolume: Number(e.target.value) / 100,
+                  })
+                }
+                className="w-28 accent-primary_one"
+                aria-label="Reminder sound volume"
+              />
+              <span className="w-9 text-xs tabular-nums">
+                {Math.round((water.soundVolume ?? 0.8) * 100)}%
+              </span>
+            </label>
+            <button
+              type="button"
+              onClick={() => playWaterSound(water.soundVolume ?? 0.8)}
+              className="ds-btn-ghost text-sm"
+            >
+              <Icon icon="mdi:play-circle-outline" /> Test sound
+            </button>
+          </div>
         )}
         <p className="text-[11px] text-gray-400 dark:text-gray-500 flex items-center gap-1">
           <Icon icon="mdi:information-outline" />

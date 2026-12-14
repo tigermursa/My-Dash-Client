@@ -19,7 +19,7 @@ import {
 import BookmarksForm from "../components/Bookmark/BookmarkForm";
 import BookmarksCard from "../components/Bookmark/BookmarkCard";
 import ConfirmModal from "../components/Ui/ConfirmModal";
-import Loader from "../components/Ui/Loader/Loader";
+import { ListSkeleton } from "../components/Ui/Loader/Skeletons";
 
 type SortKey = "recent" | "oldest" | "name-asc" | "name-desc";
 type CategorySelection = string | "all" | "favorites";
@@ -349,8 +349,8 @@ const Bookmarks = () => {
 
   if (isLoading)
     return (
-      <div className="min-h-[50vh] flex items-center justify-center dark:bg-gray-900 mt-20 md:mt-10 lg:mt-0">
-        <Loader />
+      <div className="h-full p-4 md:p-8 dark:bg-gray-900 bg-gray-100 mt-20 md:mt-10 lg:mt-0">
+        <ListSkeleton rows={6} />
       </div>
     );
 

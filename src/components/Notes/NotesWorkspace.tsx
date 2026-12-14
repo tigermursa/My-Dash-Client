@@ -20,6 +20,23 @@ import {
 import RichTextEditor from "./RichTextEditor";
 import DrawingBoard from "./DrawingBoard";
 import ConfirmModal from "../Ui/ConfirmModal";
+import { SkeletonBar } from "../Ui/Loader/Skeletons";
+
+/** Compact sidebar-shaped placeholder while notes load. */
+const NotesListSkeleton: React.FC = () => (
+  <div className="space-y-2" role="status" aria-label="Loading notes">
+    {Array.from({ length: 5 }).map((_, i) => (
+      <div
+        key={i}
+        className="ds-shell-border space-y-2 rounded-xl border bg-white/70 p-3 dark:bg-gray-900/50"
+      >
+        <SkeletonBar className="h-4 w-3/4" />
+        <SkeletonBar className="h-3 w-full" />
+        <SkeletonBar className="h-3 w-1/3" />
+      </div>
+    ))}
+  </div>
+);
 
 type Filter = "all" | "text" | "drawing" | "pinned";
 type Sort = "updated" | "newest" | "oldest" | "title";
@@ -500,6 +517,16 @@ const NotesWorkspace: React.FC = () => {
             ))}
           </div>
 
+          {user?.isDemo && (
+            <p
+              role="note"
+              className="rounded-xl border border-primary_one/30 bg-primary_one/5 px-3 py-2 text-xs text-gray-600 dark:text-gray-300"
+            >
+              Demo Mode allows one active note. You can create either a text
+              note or a drawing note.
+            </p>
+          )}
+
           <div className="flex gap-2">
             <button
               type="button"
@@ -522,7 +549,7 @@ const NotesWorkspace: React.FC = () => {
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
           {isLoading ? (
-            <p className="py-8 text-center text-sm text-gray-400">Loading notes…</p>
+            <div className="py-2">{/* sidebar list skeleton */}<NotesListSkeleton /></div>
           ) : isError ? (
             <p className="py-8 text-center text-sm text-red-500">
               Failed to load notes. Please refresh.

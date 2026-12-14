@@ -33,6 +33,9 @@ export interface IUser {
   isDeleted: boolean;
   /** Daily Salah Tracker toggle; absent on legacy users = enabled. */
   salahTrackerEnabled?: boolean;
+  /** Server-owned demo flag (absent on legacy users = not demo). */
+  isDemo?: boolean;
+  demoTodoCount?: number;
 }
 
 export interface GetUserResponse {

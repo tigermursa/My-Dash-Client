@@ -26,7 +26,7 @@ import ProjectCard, {
   isSafeHttpUrl,
 } from "../components/Projects/ProjectsCard";
 import ConfirmModal from "../components/Ui/ConfirmModal";
-import Loader from "../components/Ui/Loader/Loader";
+import { CardsSkeleton } from "../components/Ui/Loader/Skeletons";
 
 type ProjectFormInput = CreateProject;
 type StatusFilter = ProjectStatus | "all";
@@ -265,7 +265,7 @@ const Projects: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <Loader />
+        <CardsSkeleton count={6} />
       ) : isError ? (
         <div className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-300 p-4 rounded-xl flex items-center justify-between gap-3">
           <span>Error fetching projects. Please try again.</span>

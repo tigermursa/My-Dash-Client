@@ -1,7 +1,7 @@
 import React, { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
-import Loader from "../components/Ui/Loader/Loader";
+import { DashboardSkeleton } from "../components/Ui/Loader/Skeletons";
 
 interface PrivateRouteProps {
   children: ReactNode;
@@ -11,7 +11,7 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <Loader />;
+    return <DashboardSkeleton />;
   }
 
   if (!user) {
@@ -33,7 +33,7 @@ export const AdminRoute: React.FC<PrivateRouteProps> = ({ children }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <Loader />;
+    return <DashboardSkeleton />;
   }
 
   if (!user) {

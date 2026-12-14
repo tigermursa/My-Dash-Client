@@ -17,7 +17,7 @@ import JobInfoCard, {
 import JobForm from "../components/JobTracker/JobForm";
 import ConfirmModal from "../components/Ui/ConfirmModal";
 import { toast } from "react-toastify";
-import Loader from "../components/Ui/Loader/Loader";
+import { CardsSkeleton } from "../components/Ui/Loader/Skeletons";
 
 type StatusFilter = ApplicationStatus | "all";
 type SortKey = "newest" | "oldest" | "company" | "interest";
@@ -228,7 +228,7 @@ const JobTracker: React.FC = () => {
         </motion.div>
 
         {loading ? (
-          <Loader />
+          <CardsSkeleton count={6} />
         ) : error ? (
           <div className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 p-4 rounded-xl mb-4 flex items-center justify-between gap-3">
             <span>{error}</span>

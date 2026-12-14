@@ -37,6 +37,8 @@ export function useWaterReminderEngine(featureEnabled = true) {
           {
             native: settings.browserNotifications,
             toastMessage: "Time to drink a glass of water.",
+            playSound: settings.sound !== false,
+            soundVolume: settings.soundVolume ?? 0.8,
           },
         );
       }
@@ -57,10 +59,13 @@ export function useWaterReminderEngine(featureEnabled = true) {
 
 /** Fire a reminder immediately (used by the "Remind now" button). */
 export function sendWaterReminderNow(native: boolean) {
+  const settings = loadWaterSettings();
   saveWaterLastNotified(Date.now());
   notifyUser("Water reminder", "Time to drink a glass of water.", "mydash-water-reminder", {
     native,
     toastMessage: "Time to drink a glass of water.",
+    playSound: settings.sound !== false,
+    soundVolume: settings.soundVolume ?? 0.8,
   });
 }
 

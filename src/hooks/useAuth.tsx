@@ -25,6 +25,7 @@ const useAuth = () => {
         profileImage: data.data.profileImage,
         profileImagePublicId: data.data.profileImagePublicId,
         salahTrackerEnabled: data.data.salahTrackerEnabled ?? true,
+        isDemo: data.data.isDemo === true || data.data.role === "demo",
       }
     : null;
 

@@ -6,6 +6,10 @@ export interface WaterSettings {
   enabled: boolean;
   intervalMinutes: number;
   browserNotifications: boolean;
+  /** Play the reminder chime when a water reminder fires (default on). */
+  sound: boolean;
+  /** Reminder chime volume, 0..1 (default 0.8). */
+  soundVolume: number;
   /** "HH:MM" or "" for no restriction */
   startTime: string;
   endTime: string;
@@ -31,6 +35,8 @@ export const DEFAULT_FOCUS_SETTINGS: FocusSettings = {
     enabled: true,
     intervalMinutes: 120,
     browserNotifications: true,
+    sound: true,
+    soundVolume: 0.8,
     startTime: "",
     endTime: "",
   },
@@ -149,17 +155,74 @@ export const notifyNative = (title: string, body: string, tag: string): boolean 
   }
 };
 
+let sharedAudioContext: AudioContext | null = null;
+const lastChimeAt = new Map<string, number>();
+
+const getAudioContext = (): AudioContext | null => {
+  try {
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!Ctx) return null;
+    sharedAudioContext ??= new Ctx();
+    return sharedAudioContext;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Pleasant two-note water chime (Web Audio, no assets).
+ * Dedupes per tag within 3s so one reminder never double-plays. Browsers
+ * may keep the context suspended until the first user gesture; we try to
+ * resume and otherwise fail silently (notification/toast still show).
+ */
+export const playWaterSound = (volume = 0.8): void => {
+  const tag = "mydash-water-reminder";
+  const now = Date.now();
+  if (now - (lastChimeAt.get(tag) ?? 0) < 3000) return;
+  lastChimeAt.set(tag, now);
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
+    const level = Math.min(1, Math.max(0, volume)) * 0.18;
+    [784, 1174.66].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const at = ctx.currentTime + i * 0.16;
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + 0.5);
+    });
+  } catch {
+    /* audio unavailable/suspended — reminder visuals still fire */
+  }
+};
+
 /** Native notification when allowed, otherwise the in-app toast fallback. */
 export const notifyUser = (
   title: string,
   body: string,
   tag: string,
-  opts: { native?: boolean; toastMessage?: string } = {},
+  opts: {
+    native?: boolean;
+    toastMessage?: string;
+    playSound?: boolean;
+    soundVolume?: number;
+  } = {},
 ): void => {
   const shownNatively = opts.native !== false && notifyNative(title, body, tag);
   if (!shownNatively && opts.toastMessage !== undefined) {
     toast.info(opts.toastMessage, { autoClose: 9000 });
   }
+  if (opts.playSound) playWaterSound(opts.soundVolume ?? 0.8);
 };
 
 /** Short two-tone beep via WebAudio (no audio assets). */

@@ -23,7 +23,7 @@ import { useSalahRecord } from "../lib/salahApi";
 import { todayString } from "../types/SalahTypes";
 import { getDaysLeft, formatDaysLeftLabel } from "../utils/dateUtils";
 import { AllTasks, TaskPeriod } from "../types/PlanTypes";
-import SimpleLoader from "../components/Ui/Loader/SimpleLoader";
+import { DashboardSkeleton } from "../components/Ui/Loader/Skeletons";
 
 interface PeriodMeta {
   key: TaskPeriod;
@@ -366,11 +366,7 @@ const Home: React.FC = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="p-10 flex items-center justify-center">
-        <SimpleLoader />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (isError) {
