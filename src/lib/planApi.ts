@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { AllTasks } from "../types/PlanTypes";
 const BASE_URL_FROM_ENV = import.meta.env.VITE_BASE_URL;
 
@@ -25,13 +26,15 @@ const handleRequest = async <T>(
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Request failed");
+      throw new ApiError(data.message || "Request failed", data.code, response.status);
     }
 
     return data.data as T;
   } catch (error) {
     console.error(`API Error at ${url}:`, error);
-    throw new Error((error as Error).message || "Network error occurred");
+    throw error instanceof ApiError
+      ? error
+      : new Error((error as Error).message || "Network error occurred");
   }
 };
 

@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { IUser, UserStatus } from "../types/AuthTypes";
 
 const BASE_URL_FROM_ENV = import.meta.env.VITE_BASE_URL;
@@ -26,7 +27,7 @@ async function adminRequest<T>(
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || "Admin request failed");
+    throw new ApiError(data.message || "Admin request failed", data.code, response.status);
   }
   return data as T;
 }

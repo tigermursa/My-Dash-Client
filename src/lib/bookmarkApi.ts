@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CreateBookmark } from "../types/BookmarksTypes";
 
@@ -29,13 +30,15 @@ async function apiRequest<T>(
 
   if (!response.ok) {
     let message = `API request failed: ${response.statusText}`;
+    let code: string | undefined;
     try {
       const errorData = await response.json();
       if (errorData?.message) message = errorData.message;
+      if (errorData?.code) code = errorData.code;
     } catch {
       /* keep default message */
     }
-    throw new Error(message);
+    throw new ApiError(message, code, response.status);
   }
 
   return response.json() as Promise<T>;

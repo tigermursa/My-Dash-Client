@@ -1,7 +1,7 @@
+import { toastApiError } from "../../utils/apiError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
-import { toast } from "react-toastify";
 import { useSalahRecord, useUpdateSalahPrayer } from "../../lib/salahApi";
 import {
   PRAYERS,
@@ -76,7 +76,7 @@ const SalahTracker: React.FC = () => {
       prayers[prayer] === status ? "not_marked" : status;
     updateMutation.mutate(
       { date, prayer, status: next },
-      { onError: () => toast.error("Failed to save. Please try again.") },
+      { onError: (error) => toastApiError(error, "Failed to save. Please try again.") },
     );
   };
 

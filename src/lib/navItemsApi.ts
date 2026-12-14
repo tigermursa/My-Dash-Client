@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { ApiOptions, ApiResponse, NavItem } from "../types/NavTypes";
 const BASE_URL_FROM_ENV = import.meta.env.VITE_BASE_URL;
 
@@ -16,7 +17,11 @@ const apiRequest = async <T>(
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || "API request failed");
+      throw new ApiError(
+        errorData.message || "API request failed",
+        errorData.code,
+        response.status,
+      );
     }
 
     return await response.json();

@@ -1,3 +1,4 @@
+import { resolveErrorMessage } from "../utils/apiError";
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
@@ -25,7 +26,7 @@ type SortKey = "recent" | "oldest" | "name-asc" | "name-desc";
 type CategorySelection = string | "all" | "favorites";
 
 const errorMessage = (err: unknown, fallback: string) =>
-  err instanceof Error && err.message ? err.message : fallback;
+  resolveErrorMessage(err, fallback);
 
 const categoriesStorageKey = (userId: string) =>
   `mydash:bookmark-categories:${userId}`;

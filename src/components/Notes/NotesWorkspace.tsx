@@ -1,3 +1,4 @@
+import { toastApiError } from "../../utils/apiError";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -388,8 +389,8 @@ const NotesWorkspace: React.FC = () => {
       setTab(kind === "drawing" ? "draw" : "text");
       setMobileOpen(false);
       localStorage.setItem(`mydash:notes-last:${userId}`, note._id);
-    } catch {
-      toast.error("Failed to create note.");
+    } catch (error) {
+      toastApiError(error, "Failed to create note.");
     }
   };
 
@@ -411,8 +412,8 @@ const NotesWorkspace: React.FC = () => {
         setDraftForId(null);
         setFullNote(null);
       }
-    } catch {
-      toast.error("Failed to delete note.");
+    } catch (error) {
+      toastApiError(error, "Failed to delete note.");
     } finally {
       setDeleting(null);
     }
@@ -634,7 +635,7 @@ const NotesWorkspace: React.FC = () => {
                                     queryKey: ["notes", userId],
                                   }),
                                 )
-                                .catch(() => toast.error("Failed to update pin."));
+                                .catch((error) => toastApiError(error, "Failed to update pin."));
                             }
                           }}
                           className="rounded-md bg-white/90 p-1 text-gray-500 shadow-sm hover:text-primary_one dark:bg-gray-800"

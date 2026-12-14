@@ -1,3 +1,4 @@
+import { resolveErrorMessage } from "../utils/apiError";
 import React, { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { motion, AnimatePresence } from "framer-motion";
@@ -35,7 +36,7 @@ type SortKey = "newest" | "oldest" | "name" | "priority" | "status";
 type ViewMode = "grid" | "list";
 
 const errorMessage = (err: unknown, fallback: string) =>
-  err instanceof Error && err.message ? err.message : fallback;
+  resolveErrorMessage(err, fallback);
 
 const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
 const STATUS_ORDER: Record<string, number> = {

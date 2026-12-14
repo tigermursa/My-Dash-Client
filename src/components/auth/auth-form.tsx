@@ -215,7 +215,7 @@ export default function AuthForm({ type }: AuthFormProps) {
               disabled={loading}
               className="w-full py-2 px-4 bg-transparent border border-primary_one text-primary_one hover:bg-primary_one hover:text-white font-semibold rounded-md transition-colors disabled:opacity-50"
             >
-              Explore Demo Account
+              Try Demo Account
             </button>
           )}
         </form>

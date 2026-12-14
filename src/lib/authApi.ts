@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { ApiOptions, GetUserResponse, IUser } from "../types/AuthTypes";
 const BASE_URL_FROM_ENV = import.meta.env.VITE_BASE_URL;
 
@@ -47,15 +48,17 @@ const apiRequest = async <T>(
 
   if (!response.ok) {
     let message = `Server error (HTTP ${response.status}). Please try again later.`;
+    let code: string | undefined;
     try {
       const errorData = await response.json();
       if (typeof errorData?.message === "string" && errorData.message) {
         message = errorData.message;
       }
+      if (typeof errorData?.code === "string") code = errorData.code;
     } catch {
       /* non-JSON error body: keep the status-based message */
     }
-    throw new Error(message);
+    throw new ApiError(message, code, response.status);
   }
 
   return await response.json();

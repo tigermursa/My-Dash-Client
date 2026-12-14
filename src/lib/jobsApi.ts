@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import {
   JobApplication,
   JobRequestPayload,
@@ -21,7 +22,11 @@ const apiRequest = async <T>(
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || "API request failed");
+      throw new ApiError(
+        errorData.message || "API request failed",
+        errorData.code,
+        response.status,
+      );
     }
 
     return await response.json();

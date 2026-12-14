@@ -1,3 +1,4 @@
+import { resolveErrorMessage, toastApiError } from "../utils/apiError";
 import { useState, useEffect, useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
@@ -30,7 +31,7 @@ import SkillGoalCard, {
 type View = "dashboard" | "roadmap";
 
 const getErrorMessage = (error: unknown, fallback: string): string =>
-  error instanceof Error && error.message ? error.message : fallback;
+  resolveErrorMessage(error, fallback);
 
 const Skills = () => {
   const { user } = useAuth();
@@ -171,7 +172,7 @@ const Skills = () => {
       toast.success("Skill deleted successfully");
     } catch (error) {
       console.error(error);
-      toast.error("Failed to delete skill");
+      toastApiError(error, "Failed to delete skill");
     }
   };
 
@@ -231,7 +232,7 @@ const Skills = () => {
       );
     } catch (error) {
       console.error(error);
-      toast.error("Failed to save learning order");
+      toastApiError(error, "Failed to save learning order");
       try {
         setSkills(await fetchSkills(user._id));
       } catch {

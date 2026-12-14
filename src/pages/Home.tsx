@@ -1,3 +1,4 @@
+import { toastApiError } from "../utils/apiError";
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -243,11 +244,11 @@ const Home: React.FC = () => {
       );
       return { previousTasks };
     },
-    onError: (_err, _id, context) => {
+    onError: (err, _id, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not update task.");
+      toastApiError(err, "Could not update task.");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -289,11 +290,11 @@ const Home: React.FC = () => {
       );
       return { previousTasks };
     },
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not add task.");
+      toastApiError(err, "Could not add task.");
     },
     onSuccess: () => {
       toast.success("Task added");
@@ -321,11 +322,11 @@ const Home: React.FC = () => {
       );
       return { previousTasks };
     },
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not update task.");
+      toastApiError(err, "Could not update task.");
     },
     onSuccess: () => {
       toast.success("Task updated");

@@ -1,3 +1,4 @@
+import { resolveErrorMessage } from "../utils/apiError";
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
@@ -23,7 +24,7 @@ type StatusFilter = ApplicationStatus | "all";
 type SortKey = "newest" | "oldest" | "company" | "interest";
 
 const errorMessage = (err: unknown, fallback: string) =>
-  err instanceof Error && err.message ? err.message : fallback;
+  resolveErrorMessage(err, fallback);
 
 const JobTracker: React.FC = () => {
   const { user } = useAuth();

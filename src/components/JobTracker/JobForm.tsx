@@ -1,9 +1,9 @@
+import { toastApiError } from "../../utils/apiError";
 import React, { useEffect } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { motion } from "framer-motion";
 import { JobApplication } from "../../types/JobsTypes";
 import { Icon } from "@iconify/react";
-import { toast } from "react-toastify";
 
 interface JobFormProps {
   onSubmit: (data: JobApplication) => Promise<void>;
@@ -50,7 +50,7 @@ const JobForm: React.FC<JobFormProps> = ({
       await onSubmit(payload);
     } catch (error) {
       console.log(error);
-      toast.error("Failed to save application. Please try again.");
+      toastApiError(error, "Failed to save application. Please try again.");
     }
   };
 

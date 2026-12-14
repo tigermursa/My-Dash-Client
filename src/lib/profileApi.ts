@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 const BASE_URL_FROM_ENV = import.meta.env.VITE_BASE_URL;
@@ -18,9 +19,12 @@ async function apiRequest<T>(
   if (!response.ok) {
     const errorData = (await response.json().catch(() => null)) as {
       message?: string;
+      code?: string;
     } | null;
-    throw new Error(
+    throw new ApiError(
       errorData?.message || `API request failed: ${response.statusText}`,
+      errorData?.code,
+      response.status,
     );
   }
 
@@ -79,9 +83,12 @@ export const uploadProfileImageToServer = async (
   if (!response.ok) {
     const errorData = (await response.json().catch(() => null)) as {
       message?: string;
+      code?: string;
     } | null;
-    throw new Error(
+    throw new ApiError(
       errorData?.message || "Image upload failed. Please try again.",
+      errorData?.code,
+      response.status,
     );
   }
 

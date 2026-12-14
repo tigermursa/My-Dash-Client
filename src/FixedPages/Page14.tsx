@@ -1,3 +1,4 @@
+import { resolveErrorMessage } from "../utils/apiError";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
@@ -19,7 +20,7 @@ type ViewFilter = "active" | "archived";
 type SortKey = "newest" | "oldest" | "updated" | "title";
 
 const errorMessage = (err: unknown, fallback: string) =>
-  err instanceof Error && err.message ? err.message : fallback;
+  resolveErrorMessage(err, fallback);
 
 const Page14 = () => {
   const { user } = useAuth();

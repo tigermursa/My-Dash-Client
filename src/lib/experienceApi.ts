@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CreateExperience } from "../types/ExperienceType";
 
@@ -26,7 +27,15 @@ async function apiRequest<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`API request failed: ${response.statusText}`);
+    const errorData = (await response.json().catch(() => null)) as {
+      message?: string;
+      code?: string;
+    } | null;
+    throw new ApiError(
+      errorData?.message || `API request failed: ${response.statusText}`,
+      errorData?.code,
+      response.status,
+    );
   }
 
   return response.json() as Promise<T>;

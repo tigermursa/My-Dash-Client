@@ -1,3 +1,4 @@
+import { toastApiError } from "../utils/apiError";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchNavItemsByUser, updateNavItems } from "../lib/navItemsApi";
@@ -37,7 +38,7 @@ const Settings = () => {
         toast.success("Updated successfully!");
       } catch (error) {
         console.error("Failed to update nav item:", error);
-        toast.error("Failed to update nav item");
+        toastApiError(error, "Failed to update nav item");
       }
     }
   };

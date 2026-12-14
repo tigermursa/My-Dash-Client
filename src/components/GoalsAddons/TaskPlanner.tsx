@@ -1,3 +1,4 @@
+import { toastApiError } from "../../utils/apiError";
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Reorder } from "framer-motion";
@@ -282,11 +283,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       );
       return { previousTasks };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not create task.");
+      toastApiError(error, "Could not create task.");
     },
     onSuccess: () => {
       toast.success("Task added");
@@ -314,11 +315,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       );
       return { previousTasks };
     },
-    onError: (_error, _taskId, context) => {
+    onError: (error, _taskId, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not update task.");
+      toastApiError(error, "Could not update task.");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -343,11 +344,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       );
       return { previousTasks };
     },
-    onError: (_error, _taskId, context) => {
+    onError: (error, _taskId, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not update task.");
+      toastApiError(error, "Could not update task.");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -369,11 +370,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       );
       return { previousTasks };
     },
-    onError: (_error, _taskId, context) => {
+    onError: (error, _taskId, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not delete task.");
+      toastApiError(error, "Could not delete task.");
     },
     onSuccess: () => {
       toast.success("Task deleted");
@@ -434,11 +435,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       );
       return { previousTasks };
     },
-    onError: (_error, _task, context) => {
+    onError: (error, _task, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not move task to today's Todo.");
+      toastApiError(error, "Could not move task to today's Todo.");
     },
     onSuccess: () => {
       toast.success("Added to today's Todo");
@@ -466,11 +467,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       );
       return { previousTasks };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(queryKey, context.previousTasks);
       }
-      toast.error("Could not save changes.");
+      toastApiError(error, "Could not save changes.");
     },
     onSuccess: () => {
       toast.success("Changes saved");

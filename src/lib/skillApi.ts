@@ -1,3 +1,4 @@
+import { ApiError } from "../utils/apiError";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 import {
@@ -21,7 +22,11 @@ const apiRequest = async <T>(
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || "API request failed");
+      throw new ApiError(
+        errorData.message || "API request failed",
+        errorData.code,
+        response.status,
+      );
     }
 
     return await response.json();

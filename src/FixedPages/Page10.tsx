@@ -1,3 +1,4 @@
+import { toastApiError } from "../utils/apiError";
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
@@ -155,7 +156,7 @@ const Experience: React.FC = () => {
       refetch();
     } catch (error) {
       console.error("Error saving experience:", error);
-      toast.error("Could not save the experience");
+      toastApiError(error, "Could not save the experience");
     }
   };
 
@@ -167,7 +168,7 @@ const Experience: React.FC = () => {
       refetch();
     } catch (error) {
       console.error("Error deleting experience:", error);
-      toast.error("Could not delete the experience");
+      toastApiError(error, "Could not delete the experience");
     }
   };
 
