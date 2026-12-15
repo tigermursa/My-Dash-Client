@@ -168,9 +168,17 @@ export const useUpdateSalahPrayer = () => {
         queryClient.setQueryData(key, records);
       }
     },
-    onSettled: (_data, _error, { date }) => {
-      queryClient.invalidateQueries({ queryKey: ["salah", date] });
-      queryClient.invalidateQueries({ queryKey: ["salah-history"] });
+    // On success the server record is written straight into the cache
+    // (no refetch flash); history caches were already updated
+    // optimistically. Only invalidate history so distant ranges refresh.
+    onSuccess: (record, { date }) => {
+      queryClient.setQueryData<SalahDayRecord>(["salah", date], record);
+    },
+    onSettled: (_data, error, { date }) => {
+      if (error) {
+        queryClient.invalidateQueries({ queryKey: ["salah", date] });
+        queryClient.invalidateQueries({ queryKey: ["salah-history"] });
+      }
     },
   });
 };

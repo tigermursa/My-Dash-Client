@@ -73,8 +73,24 @@ export default function Sidebar() {
 
   const navData: NavItem[] = data?.data ?? [];
 
+  // Icon overrides for DB rows seeded with a non-existent Iconify name
+  // (mdi:cellphone-clock returns 404 and renders blank). The backend
+  // also self-heals the stored row; this keeps the tile correct even
+  // before that redeploy lands.
+  const navIcon = (item: NavItem): string =>
+    item.href === "/screen-time" ? "mdi:cellphone-check" : item.icon;
+
+  // DB rows named "My Duty" stay hidden; admins get the hardcoded
+  // admin-only /my-duty link in the Admin group below instead.
   const navItems = navData.filter(
-    (item) => item.isShow && item.name !== "My Duty"
+    (item) =>
+      item.isShow &&
+      item.name !== "My Duty" &&
+      // Screen Time, Bank and Weekly Review are unavailable to demo (FE + BE).
+      !(
+        user?.isDemo &&
+        ["/screen-time", "/bank", "/weekly-review"].includes(item.href)
+      )
   );
 
   // Group navItems by 'group' key
@@ -133,7 +149,7 @@ export default function Sidebar() {
                         <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
                       )}
                       <Icon
-                        icon={item.icon}
+                        icon={navIcon(item)}
                         className={navIconTile(active)}
                         width={20}
                         height={20}
@@ -162,6 +178,22 @@ export default function Sidebar() {
                 </h2>
                 <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
               </div>
+              <Link
+                to="/my-duty"
+                aria-current={pathname === "/my-duty" ? "page" : undefined}
+                className={navLinkClass(pathname === "/my-duty")}
+              >
+                {pathname === "/my-duty" && (
+                  <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
+                )}
+                <Icon
+                  icon="lucide:calendar-clock"
+                  className={navIconTile(pathname === "/my-duty")}
+                  width={20}
+                  height={20}
+                />
+                <p>My Duty</p>
+              </Link>
               <Link
                 to="/admin"
                 aria-current={pathname === "/admin" ? "page" : undefined}
@@ -295,7 +327,7 @@ export default function Sidebar() {
                         <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
                       )}
                       <Icon
-                        icon={item.icon}
+                        icon={navIcon(item)}
                         className={navIconTile(active)}
                         width={20}
                         height={20}
@@ -309,6 +341,20 @@ export default function Sidebar() {
           ))}
           {user?.role === "admin" && (
             <div className="mt-4">
+              <Link
+                to="/my-duty"
+                aria-current={pathname === "/my-duty" ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass(pathname === "/my-duty")}
+              >
+                <Icon
+                  icon="lucide:calendar-clock"
+                  className={navIconTile(pathname === "/my-duty")}
+                  width={20}
+                  height={20}
+                />
+                <p>My Duty</p>
+              </Link>
               <Link
                 to="/admin"
                 aria-current={pathname === "/admin" ? "page" : undefined}
@@ -401,7 +447,7 @@ export default function Sidebar() {
                         : "text-gray-500 hover:text-primary_one dark:text-gray-400"
                     }`}
                   >
-                    <Icon icon={item.icon} className="h-6 w-6" />
+                    <Icon icon={navIcon(item)} className="h-6 w-6" />
                     <span className="mt-0.5 text-[11px] font-medium">{item.name}</span>
                   </Link>
                 </li>

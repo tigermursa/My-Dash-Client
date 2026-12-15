@@ -87,6 +87,9 @@ const ExperienceCard: React.FC<ExperienceCardProps> = ({
   }, [status, experience, referenceDate]);
 
   const meta = STATUS_META[status];
+  const isCurrentCompany =
+    experience.isCurrent || status === "ongoing";
+  const isPresent = experience.isCurrent;
 
   const handleEdit = useCallback(() => onEdit(experience), [onEdit, experience]);
   const handleDelete = useCallback(
@@ -99,35 +102,70 @@ const ExperienceCard: React.FC<ExperienceCardProps> = ({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="group relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary_one/40 hover:shadow-lg dark:border-white/10 dark:bg-gray-800/70 dark:hover:border-primary_one/40"
+      aria-current={isCurrentCompany ? "true" : undefined}
+      className={`group relative overflow-hidden rounded-2xl border shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
+        isCurrentCompany
+          ? "border-primary_one/60 bg-gradient-to-br from-primary_one/10 via-white to-white ring-2 ring-primary_one/25 hover:border-primary_one dark:from-primary_one/15 dark:via-gray-800 dark:to-gray-800/70"
+          : "border-gray-200/80 bg-white hover:border-primary_one/40 dark:border-white/10 dark:bg-gray-800/70 dark:hover:border-primary_one/40"
+      }`}
     >
       {/* Status rail */}
       <span
         aria-hidden
-        className={`absolute inset-y-0 left-0 w-1 ${meta.rail} transition-all duration-300 group-hover:w-1.5`}
+        className={`absolute inset-y-0 left-0 ${isCurrentCompany ? "w-1.5" : "w-1"} ${meta.rail} transition-all duration-300 group-hover:w-2`}
+      />
+      {/* Timeline dot */}
+      <span
+        aria-hidden
+        className={`absolute left-0 top-8 hidden h-3 w-3 -translate-x-1/2 rounded-full ring-4 ring-white sm:block dark:ring-gray-800 ${
+          isCurrentCompany ? "bg-primary_one" : meta.dot
+        }`}
       />
 
       <div className="flex flex-col gap-4 p-5 pl-6 sm:flex-row sm:items-start">
         {/* Icon */}
-        <div className="hidden h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary_one/10 text-primary_one ring-1 ring-primary_one/20 sm:flex">
+        <div
+          className={`hidden h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl ring-1 sm:flex ${
+            isCurrentCompany
+              ? "bg-primary_one text-white shadow-sm ring-primary_one"
+              : "bg-primary_one/10 text-primary_one ring-primary_one/20"
+          }`}
+        >
           <Icon icon="mdi:office-building-outline" className="text-2xl" />
         </div>
 
         {/* Main content */}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h3 className="truncate text-lg font-semibold text-gray-900 dark:text-white">
+            <h3
+              className={`truncate font-semibold text-gray-900 dark:text-white ${
+                isCurrentCompany ? "text-xl" : "text-lg"
+              }`}
+            >
               {experience.companyName}
             </h3>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.badge}`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-              {meta.label}
-            </span>
+            {isCurrentCompany ? (
+              <span className="inline-flex animate-pulse items-center gap-1.5 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                {isPresent ? "Currently Working · Present" : "Present"}
+              </span>
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.badge}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+                {meta.label}
+              </span>
+            )}
           </div>
 
-          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+          <p
+            className={`mt-0.5 ${
+              isCurrentCompany
+                ? "text-base font-semibold text-primary_one"
+                : "text-sm text-gray-500 dark:text-gray-400"
+            }`}
+          >
             {experience.position}
           </p>
 

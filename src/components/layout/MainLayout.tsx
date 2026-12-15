@@ -3,6 +3,8 @@ import { useWaterReminderEngine } from "../../hooks/useWaterReminder";
 import { usePomodoroEngine } from "../../hooks/usePomodoro";
 import useNavFeature from "../../hooks/useNavFeature";
 import useAuth from "../../hooks/useAuth";
+import useMyDutyShortcut from "../../hooks/useMyDutyShortcut";
+import { usePendingTodoReminderEngine } from "../../hooks/usePendingTodoReminder";
 
 export default function MainLayout({
   children,
@@ -16,6 +18,10 @@ export default function MainLayout({
   const { user } = useAuth();
   useWaterReminderEngine(focusEnabled);
   usePomodoroEngine(focusEnabled);
+  // Every-3-hours pending-Todo reminder (own on/off in Settings).
+  usePendingTodoReminderEngine();
+  // Global "D" shortcut → /my-duty (admin-only).
+  useMyDutyShortcut();
 
   return (
     <div className="flex h-screen bg-transparent transition-colors duration-200">

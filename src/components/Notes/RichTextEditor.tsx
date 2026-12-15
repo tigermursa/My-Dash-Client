@@ -1,5 +1,19 @@
 import ReactQuill from "react-quill";
+import DOMPurify from "dompurify";
 import "react-quill/dist/quill.snow.css";
+
+/**
+ * Sanitize stored note HTML before it reaches Quill's innerHTML rendering.
+ * The demo note slot is shared between demo users, so unsanitized HTML
+ * would be a stored-XSS vector (scripts/event handlers/javascript: URLs).
+ */
+const sanitizeNoteHtml = (html: string): string => {
+  if (!html) return html;
+  return DOMPurify.sanitize(html, {
+    FORBID_TAGS: ["script", "style", "iframe", "object", "embed", "form"],
+    FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover"],
+  });
+};
 
 interface RichTextEditorProps {
   value: string;
@@ -15,7 +29,7 @@ interface RichTextEditorProps {
 const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange }) => (
   <div className="note-rich-editor flex min-h-0 flex-1 flex-col">
     <ReactQuill
-      value={value}
+      value={sanitizeNoteHtml(value)}
       onChange={onChange}
       placeholder="Start writing…"
       modules={{

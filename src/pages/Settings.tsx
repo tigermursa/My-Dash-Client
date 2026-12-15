@@ -13,6 +13,8 @@ import useAuth from "../hooks/useAuth";
 import NavItemsUpdateModal from "../components/modals/NavItemsUpdateModal";
 import ColorPicker from "../components/Ui/ColorPicker/ColorPicker";
 import ProfileSettings from "../components/Settings/ProfileSettings";
+import NotificationSettingsCard from "../components/Settings/NotificationSettingsCard";
+import FontSettingsCard from "../components/Settings/FontSettingsCard";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -86,6 +88,10 @@ const Settings = () => {
       </div>
 
       <ProfileSettings />
+
+      <NotificationSettingsCard />
+
+      <FontSettingsCard />
 
       <h2 className="mt-6 flex items-center gap-2 px-1 text-sm font-bold text-gray-800 dark:text-gray-100">
         <Icon icon="mdi:view-grid-outline" className="text-primary_one" />

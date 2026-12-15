@@ -70,25 +70,44 @@ const SalahTracker: React.FC = () => {
   const R = 36;
   const CIRC = 2 * Math.PI * R;
 
+  // In-flight guard per (date, prayer): rapid double-taps on the same
+  // prayer are ignored, but other prayers stay fully responsive.
+  const inFlightRef = useRef<Set<string>>(new Set());
+  const pendingPrayer =
+    updateMutation.isPending ? updateMutation.variables?.prayer : undefined;
+  const pendingKey =
+    updateMutation.isPending && updateMutation.variables
+      ? `${updateMutation.variables.date}:${updateMutation.variables.prayer}`
+      : null;
+
   const setStatus = (prayer: PrayerName, status: PrayerStatus) => {
+    const key = `${date}:${prayer}`;
+    if (inFlightRef.current.has(key)) return;
     // Tapping the active state again resets that prayer to not_marked.
     const next: PrayerStatus =
       prayers[prayer] === status ? "not_marked" : status;
+    inFlightRef.current.add(key);
     updateMutation.mutate(
       { date, prayer, status: next },
-      { onError: (error) => toastApiError(error, "Failed to save. Please try again.") },
+      {
+        onError: (error) =>
+          toastApiError(error, "Failed to save. Please try again."),
+        onSettled: () => {
+          inFlightRef.current.delete(key);
+        },
+      },
     );
   };
 
   const actionBtn = (active: boolean, kind: "prayed" | "missed") =>
-    `flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.96] ${
+    `flex min-h-11 touch-manipulation items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[0.94] ${
       active
         ? kind === "prayed"
-          ? "bg-emerald-500 text-white shadow-sm"
-          : "bg-red-500 text-white shadow-sm"
+          ? "bg-emerald-500 text-white shadow-md ring-2 ring-emerald-300"
+          : "bg-red-500 text-white shadow-md ring-2 ring-red-300"
         : kind === "prayed"
-          ? "text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
-          : "text-red-600 hover:bg-red-500/15 dark:text-red-300"
+          ? "text-emerald-700 hover:bg-emerald-500/15 active:bg-emerald-500/25 dark:text-emerald-300"
+          : "text-red-600 hover:bg-red-500/15 active:bg-red-500/25 dark:text-red-300"
     }`;
 
   const navBtn =
@@ -281,8 +300,11 @@ const SalahTracker: React.FC = () => {
                   key={prayer.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
+                  whileTap={{ scale: 0.995 }}
                   transition={{ delay: i * 0.05, duration: 0.25 }}
-                  className={`flex flex-wrap items-center gap-3 rounded-3xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${meta.card}`}
+                  className={`flex flex-wrap items-center gap-3 rounded-3xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${meta.card} ${
+                    pendingPrayer === prayer.id ? "opacity-90" : ""
+                  }`}
                 >
                   <span
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${meta.tile}`}
@@ -315,24 +337,32 @@ const SalahTracker: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.94 }}
                       onClick={() => setStatus(prayer.id, "prayed")}
-                      disabled={updateMutation.isPending}
+                      disabled={pendingKey === `${date}:${prayer.id}`}
                       aria-pressed={status === "prayed"}
                       className={actionBtn(status === "prayed", "prayed")}
                     >
                       <Icon icon="mdi:check-bold" /> Prayed
-                    </button>
-                    <button
+                      {status === "prayed" && (
+                        <Icon icon="mdi:check-decagram" className="text-xs" />
+                      )}
+                    </motion.button>
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.94 }}
                       onClick={() => setStatus(prayer.id, "missed")}
-                      disabled={updateMutation.isPending}
+                      disabled={pendingKey === `${date}:${prayer.id}`}
                       aria-pressed={status === "missed"}
                       className={actionBtn(status === "missed", "missed")}
                     >
                       <Icon icon="mdi:close-thick" /> Missed
-                    </button>
+                      {status === "missed" && (
+                        <Icon icon="mdi:check-decagram" className="text-xs" />
+                      )}
+                    </motion.button>
                   </div>
                 </motion.div>
               );

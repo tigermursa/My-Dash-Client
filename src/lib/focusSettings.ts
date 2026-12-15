@@ -173,13 +173,18 @@ const getAudioContext = (): AudioContext | null => {
 };
 
 /**
- * Pleasant two-note water chime (Web Audio, no assets).
+ * Attention-grabbing alert chime (Web Audio, no assets, no remote URLs):
+ * a bright ascending three-note motif played twice, with a harmonic
+ * layer so it stays audible over ambient noise without being harsh.
  * Dedupes per tag within 3s so one reminder never double-plays. Browsers
  * may keep the context suspended until the first user gesture; we try to
  * resume and otherwise fail silently (notification/toast still show).
+ * Works identically in the browser and the Electron desktop app.
  */
-export const playWaterSound = (volume = 0.8): void => {
-  const tag = "mydash-water-reminder";
+export const playNotificationSound = (
+  volume = 0.9,
+  tag = "mydash-water-reminder",
+): void => {
   const now = Date.now();
   if (now - (lastChimeAt.get(tag) ?? 0) < 3000) return;
   lastChimeAt.set(tag, now);
@@ -187,24 +192,41 @@ export const playWaterSound = (volume = 0.8): void => {
     const ctx = getAudioContext();
     if (!ctx) return;
     if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
-    const level = Math.min(1, Math.max(0, volume)) * 0.18;
-    [784, 1174.66].forEach((freq, i) => {
+    // Louder than the old soft two-note chime (was capped at 0.18).
+    const level = Math.min(1, Math.max(0, volume)) * 0.5;
+    const notes = [880, 1108.7, 1318.5, 880, 1108.7, 1318.5];
+    const step = 0.17;
+    notes.forEach((freq, i) => {
+      const at = ctx.currentTime + i * step;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const at = ctx.currentTime + i * 0.16;
-      osc.type = "sine";
+      const harm = ctx.createOscillator();
+      const harmGain = ctx.createGain();
+      osc.type = "triangle";
       osc.frequency.value = freq;
+      harm.type = "sine";
+      harm.frequency.value = freq * 2;
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(level, at + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + step - 0.02);
+      harmGain.gain.setValueAtTime(0.0001, at);
+      harmGain.gain.exponentialRampToValueAtTime(level * 0.25, at + 0.02);
+      harmGain.gain.exponentialRampToValueAtTime(0.0001, at + step - 0.02);
       osc.connect(gain).connect(ctx.destination);
+      harm.connect(harmGain).connect(ctx.destination);
       osc.start(at);
-      osc.stop(at + 0.5);
+      osc.stop(at + step);
+      harm.start(at);
+      harm.stop(at + step);
     });
   } catch {
     /* audio unavailable/suspended — reminder visuals still fire */
   }
 };
+
+/** Water Reminder alert (kept name for existing callers/test-sound button). */
+export const playWaterSound = (volume = 0.9): void =>
+  playNotificationSound(volume, "mydash-water-reminder");
 
 /** Native notification when allowed, otherwise the in-app toast fallback. */
 export const notifyUser = (
@@ -225,33 +247,9 @@ export const notifyUser = (
   if (opts.playSound) playWaterSound(opts.soundVolume ?? 0.8);
 };
 
-/** Short two-tone beep via WebAudio (no audio assets). */
-export const playFinishSound = () => {
-  try {
-    const Ctx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    [880, 659].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.18);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        ctx.currentTime + i * 0.18 + 0.16,
-      );
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.18);
-      osc.stop(ctx.currentTime + i * 0.18 + 0.18);
-    });
-    window.setTimeout(() => void ctx.close(), 800);
-  } catch {
-    /* audio unavailable */
-  }
-};
+/** Pomodoro finish alert — same louder Web Audio motif (no assets). */
+export const playFinishSound = (volume = 0.9) =>
+  playNotificationSound(volume, "mydash-pomodoro-finish");
 
 export const formatCountdown = (ms: number): string => {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));

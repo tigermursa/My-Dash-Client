@@ -17,9 +17,12 @@ import ExperienceForm from "../components/Experience/ExperienceForm";
 import type { Experience, CreateExperience } from "../types/ExperienceType";
 import ExperienceCard from "../components/Experience/ExperienceCard";
 import {
+  formatDateOnly,
+  formatDurationParts,
   getDurationParts,
   getExperienceStatus,
   getReferenceDate,
+  getTotalProfessionalExperience,
   type ExperienceStatus,
 } from "../utils/dateUtils";
 
@@ -73,31 +76,35 @@ const Experience: React.FC = () => {
     let ongoing = 0;
     let upcoming = 0;
     let past = 0;
-    let totalDays = 0;
 
     experiences.forEach((exp) => {
       const status = getExperienceStatus(exp);
       if (status === "ongoing") ongoing += 1;
       else if (status === "upcoming") upcoming += 1;
       else past += 1;
-
-      // Time already spent: ongoing runs up to today, finished records up
-      // to their end date. Not-yet-started records contribute nothing.
-      if (status !== "upcoming") {
-        const parts = getDurationParts(
-          exp.startDate,
-          getReferenceDate(exp)
-        );
-        if (parts) totalDays += parts.totalDays;
-      }
     });
+
+    // Total professional experience: overlapping periods are merged so
+    // concurrent jobs are never double-counted; current roles run to today.
+    const totalExperience = getTotalProfessionalExperience(
+      experiences.map((e) => ({
+        startDate: e.startDate,
+        endDate: e.endDate,
+        isCurrent: e.isCurrent,
+      })),
+    );
+    const currentExperience =
+      experiences.find((e) => e.isCurrent && getExperienceStatus(e) === "ongoing") ??
+      experiences.find((e) => getExperienceStatus(e) === "ongoing");
 
     return {
       total: experiences.length,
       ongoing,
       upcoming,
       past,
-      totalDays,
+      totalDays: totalExperience.totalDays,
+      totalExperience,
+      currentExperience,
     };
   }, [experiences]);
 
@@ -115,7 +122,17 @@ const Experience: React.FC = () => {
           exp.position.toLowerCase().includes(query);
         return matchesStatus && matchesSearch;
       })
-      .sort((a, b) => (a.startDate < b.startDate ? 1 : a.startDate > b.startDate ? -1 : 0));
+      .sort((a, b) => {
+        // Currently-working roles first, then newest start date first.
+        const rank = (e: Experience) =>
+          e.isCurrent && getExperienceStatus(e) === "ongoing"
+            ? 0
+            : getExperienceStatus(e) === "ongoing"
+              ? 1
+              : 2;
+        if (rank(a) !== rank(b)) return rank(a) - rank(b);
+        return a.startDate < b.startDate ? 1 : a.startDate > b.startDate ? -1 : 0;
+      });
   }, [experiences, search, statusFilter]);
 
   // Opens the modal and pre-fills the form if editing.
@@ -209,8 +226,8 @@ const Experience: React.FC = () => {
     },
     {
       key: "time",
-      label: "Time Spent",
-      value: `${stats.totalDays.toLocaleString("en-US")} days`,
+      label: "Total Experience",
+      value: stats.totalExperience.label,
       icon: "mdi:timer-outline",
       tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/20",
     },
@@ -270,6 +287,53 @@ const Experience: React.FC = () => {
             Add Experience
           </motion.button>
         </div>
+
+        {/* Total professional experience + current company */}
+        {stats.total > 0 && (
+          <div className="overflow-hidden rounded-3xl border border-primary_one/30 bg-gradient-to-br from-primary_one/15 via-white to-primary_one/5 p-5 shadow-sm dark:from-primary_one/20 dark:via-gray-900 dark:to-primary_one/10 sm:p-6">
+            <div className="flex flex-wrap items-center gap-5">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary_one text-white shadow-sm">
+                <Icon icon="mdi:account-tie-outline" className="text-3xl" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-primary_one">
+                  Total Professional Experience
+                </p>
+                <p className="mt-0.5 text-3xl font-extrabold tabular-nums text-gray-900 dark:text-white sm:text-4xl">
+                  {stats.totalExperience.label}
+                </p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {stats.totalDays.toLocaleString("en-US")} days across{" "}
+                  {stats.total}{" "}
+                  {stats.total === 1 ? "role" : "roles"} (overlaps merged)
+                </p>
+              </div>
+              {stats.currentExperience && (
+                <div className="min-w-52 rounded-2xl border border-primary_one/30 bg-white/70 px-4 py-3 dark:bg-gray-900/50">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                    Currently Working
+                  </span>
+                  <p className="mt-1.5 truncate font-bold text-gray-900 dark:text-white">
+                    {stats.currentExperience.companyName}
+                  </p>
+                  <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                    {stats.currentExperience.position}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-primary_one">
+                    {formatDurationParts(
+                      getDurationParts(
+                        stats.currentExperience.startDate,
+                        getReferenceDate(stats.currentExperience),
+                      ),
+                    )}{" "}
+                    · since {formatDateOnly(stats.currentExperience.startDate)}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Overview statistics */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

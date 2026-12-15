@@ -10,6 +10,8 @@ export interface AllTasks {
   important: boolean;
   isCompleted: boolean;
   createdAt?: string;
+  /** ISO completion timestamp; null/absent for legacy/uncompleted tasks. */
+  completedAt?: string | null;
   order?: number;
 }
 

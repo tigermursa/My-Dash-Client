@@ -254,6 +254,75 @@ export function formatDurationParts(parts: DurationParts | null): string {
   return out.join(" ");
 }
 
+/** "3 Years 6 Months" / "8 Months" / "12 Days" from merged day count. */
+export function formatTotalExperience(totalDays: number): string {
+  if (!Number.isFinite(totalDays) || totalDays <= 0) return "0 Days";
+  // Anchor at a fixed epoch so a day count maps to an exact calendar
+  // years/months/days duration (UTC math — no timezone drift).
+  const endISO = new Date(
+    Date.UTC(2000, 0, 1) + totalDays * MS_PER_DAY,
+  ).toISOString().slice(0, 10);
+  const parts = getDurationParts("2000-01-01", endISO);
+  if (!parts) return "0 Days";
+  const out: string[] = [];
+  if (parts.years > 0)
+    out.push(`${parts.years} Year${parts.years > 1 ? "s" : ""}`);
+  if (parts.months > 0)
+    out.push(`${parts.months} Month${parts.months > 1 ? "s" : ""}`);
+  if (out.length === 0 || parts.days > 0)
+    out.push(`${parts.days} Day${parts.days === 1 ? "" : "s"}`);
+  return out.join(" ");
+}
+
+/**
+ * Total professional experience with overlapping employment merged, so
+ * concurrent/overlapping jobs are never counted twice. Current roles
+ * (isCurrent, or a range including today) run up to today; upcoming
+ * roles contribute nothing. Invalid legacy dates are skipped.
+ */
+export function getTotalProfessionalExperience(
+  inputs: ReadonlyArray<{ startDate: string; endDate: string; isCurrent: boolean }>,
+): { totalDays: number; label: string } {
+  const today = getAppTodayISO();
+  const intervals: Array<{ start: string; end: string }> = [];
+  for (const input of inputs) {
+    const start = (input.startDate || "").trim();
+    if (!start || Number.isNaN(parseDateOnly(start).getTime())) continue;
+    const status = getExperienceStatus(input);
+    if (status === "upcoming") continue;
+    const end =
+      status === "ongoing"
+        ? today
+        : (input.endDate || "").trim() || start;
+    if (Number.isNaN(parseDateOnly(end).getTime())) continue;
+    intervals.push(end < start ? { start, end: start } : { start, end });
+  }
+  intervals.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+
+  let totalDays = 0;
+  let curStart: string | null = null;
+  let curEnd: string | null = null;
+  const flush = () => {
+    if (curStart && curEnd) {
+      totalDays += Math.max(0, calendarDaysBetween(parseDateOnly(curStart), parseDateOnly(curEnd)));
+    }
+  };
+  for (const iv of intervals) {
+    if (curStart === null) {
+      curStart = iv.start;
+      curEnd = iv.end;
+    } else if (iv.start <= (curEnd as string)) {
+      if (iv.end > (curEnd as string)) curEnd = iv.end;
+    } else {
+      flush();
+      curStart = iv.start;
+      curEnd = iv.end;
+    }
+  }
+  flush();
+  return { totalDays, label: formatTotalExperience(totalDays) };
+}
+
 export type ExperienceStatus = "ongoing" | "upcoming" | "past";
 
 export interface StatusInput {

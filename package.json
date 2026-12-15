@@ -1,7 +1,7 @@
 {
   "name": "my-dash",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.0.7",
   "description": "MY DASH personal dashboard (web + Ubuntu desktop)",
   "author": "MY DASH",
   "homepage": "https://my-dash-ten.vercel.app",
@@ -24,8 +24,15 @@
     "package:appimage": "npm run build:desktop && electron-builder --linux AppImage"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/noto-sans-bengali": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
     "@iconify/react": "^5.2.0",
     "@tanstack/react-query": "^5.64.1",
+    "dompurify": "^3.5.1",
     "framer-motion": "^12.0.5",
     "js-cookie": "^3.0.5",
     "react": "^18.3.1",

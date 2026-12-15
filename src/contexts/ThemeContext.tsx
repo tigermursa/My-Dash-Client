@@ -1,4 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import {
+  applyFontStyle,
+  FONT_STYLE_KEY,
+  loadFontStyleId,
+  type FontStyleId,
+} from "../lib/fontSettings";
 
 type Theme = "light" | "dark";
 
@@ -9,6 +15,8 @@ type ThemeContextType = {
   toggleTheme: () => void;
   primaryColor: string;
   setPrimaryColor: (color: string) => void;
+  fontStyle: FontStyleId;
+  setFontStyle: (id: FontStyleId) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -37,11 +45,35 @@ export function hexToRgbChannels(hex: string): string {
   return `${r} ${g} ${b}`;
 }
 
+/**
+ * Readable text color ON the primary color: white for dark primaries,
+ * near-black for light ones (luminance threshold ~0.45). Fixes unreadable
+ * white-on-yellow style buttons/chips when users pick light primaries.
+ */
+export function primaryContrastColor(hex: string): string {
+  const clean = hex.trim().replace("#", "");
+  const full =
+    clean.length === 3
+      ? clean.split("").map((c) => c + c).join("")
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return "#ffffff";
+  const rgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+  const lin = rgb.map((c) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4),
+  );
+  const luminance = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  return luminance > 0.45 ? "#0f172a" : "#ffffff";
+}
+
 function applyPrimaryColorVars(color: string): void {
   document.documentElement.style.setProperty("--primary-color", color);
   document.documentElement.style.setProperty(
     "--primary-color-rgb",
     hexToRgbChannels(color),
+  );
+  document.documentElement.style.setProperty(
+    "--primary-contrast",
+    primaryContrastColor(color),
   );
 }
 
@@ -54,6 +86,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [primaryColor, setPrimaryColorState] = useState<string>(
     getInitialPrimaryColor
+  );
+  const [fontStyle, setFontStyleState] = useState<FontStyleId>(
+    loadFontStyleId
   );
 
   // Apply the theme class to <html> element and save to localStorage when theme changes
@@ -79,9 +114,29 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("primaryColor", color);
   };
 
+  // Apply the global font stack + persist (restored in theme-init.js
+  // before first paint to avoid a font flash on reload).
+  useEffect(() => {
+    applyFontStyle(fontStyle);
+    localStorage.setItem(FONT_STYLE_KEY, fontStyle);
+  }, [fontStyle]);
+
+  const setFontStyle = (id: FontStyleId) => {
+    setFontStyleState(id);
+    applyFontStyle(id);
+    localStorage.setItem(FONT_STYLE_KEY, id);
+  };
+
   return (
     <ThemeContext.Provider
-      value={{ theme, toggleTheme, primaryColor, setPrimaryColor }}
+      value={{
+        theme,
+        toggleTheme,
+        primaryColor,
+        setPrimaryColor,
+        fontStyle,
+        setFontStyle,
+      }}
     >
       {children}
     </ThemeContext.Provider>
