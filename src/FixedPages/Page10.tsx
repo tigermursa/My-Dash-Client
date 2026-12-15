@@ -215,21 +215,21 @@ const Experience: React.FC = () => {
       label: "Ongoing",
       value: stats.ongoing,
       icon: "mdi:play-circle-outline",
-      tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20",
+      tone: "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-neutral-500/20",
     },
     {
       key: "upcoming",
       label: "Upcoming",
       value: stats.upcoming,
       icon: "mdi:calendar-clock",
-      tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
+      tone: "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-neutral-500/20",
     },
     {
       key: "time",
       label: "Total Experience",
       value: stats.totalExperience.label,
       icon: "mdi:timer-outline",
-      tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/20",
+      tone: "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-neutral-500/20",
     },
   ];
 
@@ -248,9 +248,9 @@ const Experience: React.FC = () => {
         <div className="flex flex-col items-center gap-3 text-center">
           <Icon
             icon="mdi:alert-circle-outline"
-            className="text-4xl text-red-500"
+            className="text-4xl text-neutral-500"
           />
-          <p className="text-sm font-medium text-red-500">
+          <p className="text-sm font-medium text-neutral-500">
             Error loading experiences
           </p>
           <button
@@ -310,8 +310,8 @@ const Experience: React.FC = () => {
               </div>
               {stats.currentExperience && (
                 <div className="min-w-52 rounded-2xl border border-primary_one/30 bg-white/70 px-4 py-3 dark:bg-gray-900/50">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-neutral-700 ring-1 ring-neutral-500/30 dark:text-neutral-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neutral-500" />
                     Currently Working
                   </span>
                   <p className="mt-1.5 truncate font-bold text-gray-900 dark:text-white">

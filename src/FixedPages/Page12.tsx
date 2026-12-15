@@ -380,11 +380,11 @@ const Bookmarks = () => {
       </div>
 
       {isError ? (
-        <div className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-300 p-4 rounded-xl flex items-center justify-between gap-3">
+        <div className="bg-neutral-100 dark:bg-neutral-900/30 text-neutral-600 dark:text-neutral-300 p-4 rounded-xl flex items-center justify-between gap-3">
           <span>Error fetching bookmarks. Please try again.</span>
           <button
             onClick={() => refetch()}
-            className="shrink-0 px-3 py-1.5 bg-red-500 text-white rounded-lg text-sm"
+            className="shrink-0 px-3 py-1.5 bg-neutral-500 text-white rounded-lg text-sm"
           >
             Retry
           </button>
@@ -470,11 +470,11 @@ const Bookmarks = () => {
                 onClick={() => setShowFavoritesOnly((v) => !v)}
                 className={`shrink-0 w-36 p-3 rounded-2xl border text-left transition-all ${
                   showFavoritesOnly
-                    ? "border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 ring-1 ring-yellow-400/50"
-                    : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 hover:border-yellow-400/60"
+                    ? "border-neutral-400 bg-neutral-50 dark:bg-neutral-900/20 ring-1 ring-neutral-400/50"
+                    : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 hover:border-neutral-400/60"
                 }`}
               >
-                <Icon icon="mdi:star" className="text-3xl text-yellow-400" />
+                <Icon icon="mdi:star" className="text-3xl text-neutral-400" />
                 <p className="font-semibold text-sm dark:text-gray-100 truncate mt-1.5">
                   Favorites
                 </p>
@@ -518,7 +518,7 @@ const Bookmarks = () => {
                         aria-label={`Delete category ${category}`}
                         title="Delete category (bookmarks move to Other)"
                         onClick={() => setPendingDeleteCategory(category)}
-                        className="p-1 rounded-md text-gray-400 hover:text-red-500 hover:bg-white/70 dark:hover:bg-gray-700"
+                        className="p-1 rounded-md text-gray-400 hover:text-neutral-500 hover:bg-white/70 dark:hover:bg-gray-700"
                       >
                         <Icon icon="mdi:trash-can-outline" className="text-sm" />
                       </button>

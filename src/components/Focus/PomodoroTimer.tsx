@@ -27,14 +27,14 @@ const PHASE_META: Record<
   shortBreak: {
     label: "Short Break",
     icon: "mdi:coffee-outline",
-    colorClass: "text-emerald-500",
-    strokeClass: "stroke-emerald-500",
+    colorClass: "text-neutral-500",
+    strokeClass: "stroke-neutral-500",
   },
   longBreak: {
     label: "Long Break",
     icon: "mdi:armchair",
-    colorClass: "text-sky-500",
-    strokeClass: "stroke-sky-500",
+    colorClass: "text-neutral-500",
+    strokeClass: "stroke-neutral-500",
   },
 };
 

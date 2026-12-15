@@ -28,8 +28,8 @@ const PendingTaskCard: React.FC<PendingTaskCardProps> = ({
     <article
       className={`p-3.5 sm:p-4 rounded-xl border bg-white dark:bg-gray-800/90 transition-colors ${
         task.important
-          ? "border-amber-300 dark:border-amber-600/70 bg-amber-50/40 dark:bg-amber-950/10"
-          : "border-amber-200 dark:border-amber-900/50 hover:border-amber-300 dark:hover:border-amber-700/70"
+          ? "border-neutral-300 dark:border-neutral-600/70 bg-neutral-50/40 dark:bg-neutral-950/10"
+          : "border-neutral-200 dark:border-neutral-900/50 hover:border-neutral-300 dark:hover:border-neutral-700/70"
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-3">
@@ -43,7 +43,7 @@ const PendingTaskCard: React.FC<PendingTaskCardProps> = ({
             </p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-neutral-100 text-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-300">
               <Icon icon="mdi:calendar-clock-outline" width={12} />
               <span>{formatDateOnly(appDateISO)}</span>
               {overdueLabel && <span>· {overdueLabel}</span>}
@@ -53,7 +53,7 @@ const PendingTaskCard: React.FC<PendingTaskCardProps> = ({
               <span>Pending</span>
             </span>
             {task.important && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-neutral-100 text-neutral-700 dark:bg-neutral-950/50 dark:text-neutral-400">
                 <Icon icon="mdi:star" width={12} />
                 <span>Important</span>
               </span>
@@ -74,14 +74,14 @@ const PendingTaskCard: React.FC<PendingTaskCardProps> = ({
 
           {confirmingDelete ? (
             <div className="flex items-center gap-1.5" role="group" aria-label="Confirm deletion">
-              <span className="text-[11px] text-rose-600 dark:text-rose-400 font-medium whitespace-nowrap">
+              <span className="text-[11px] text-neutral-600 dark:text-neutral-400 font-medium whitespace-nowrap">
                 Delete permanently?
               </span>
               <button
                 type="button"
                 onClick={() => onDeleteTask(task.id)}
                 disabled={isBusy}
-                className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 transition-colors whitespace-nowrap"
+                className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-neutral-600 text-white hover:bg-neutral-700 disabled:opacity-50 transition-colors whitespace-nowrap"
               >
                 Delete
               </button>
@@ -100,7 +100,7 @@ const PendingTaskCard: React.FC<PendingTaskCardProps> = ({
               onClick={() => setConfirmingDelete(true)}
               disabled={isBusy}
               aria-label="Delete pending task"
-              className="px-3 py-2 text-xs font-medium rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
+              className="px-3 py-2 text-xs font-medium rounded-lg text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-950/40 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
             >
               <Icon icon="mdi:delete-outline" width={15} />
               <span>Delete</span>

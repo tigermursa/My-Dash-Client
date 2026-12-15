@@ -84,7 +84,7 @@ const NavItemsUpdateModal = ({
                   <button
                     type="button"
                     onClick={() => setIconModalOpen(true)}
-                    className="text-blue-500 underline"
+                    className="text-neutral-500 underline"
                   >
                     Change Icon
                   </button>
@@ -113,7 +113,7 @@ const NavItemsUpdateModal = ({
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-500 px-4 py-2 rounded text-white"
+                  className="bg-neutral-500 px-4 py-2 rounded text-white"
                 >
                   Update
                 </button>

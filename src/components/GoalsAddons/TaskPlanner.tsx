@@ -586,7 +586,7 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
   if (isError) {
     return (
       <div className="p-6 max-w-3xl mx-auto">
-        <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 p-5 text-center text-sm text-rose-700 dark:text-rose-300">
+        <div className="rounded-xl border border-neutral-200 dark:border-neutral-900/50 bg-neutral-50 dark:bg-neutral-950/30 p-5 text-center text-sm text-neutral-700 dark:text-neutral-300">
           Unable to load your tasks right now. Refresh the page or check your
           connection.
         </div>
@@ -698,9 +698,9 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
                   width={16}
                   className={`shrink-0 ${
                     isPendingView
-                      ? "text-amber-500"
+                      ? "text-neutral-500"
                       : pendingTasks.length > 0
-                        ? "text-amber-500 dark:text-amber-400"
+                        ? "text-neutral-500 dark:text-neutral-400"
                         : "text-slate-400 dark:text-gray-500"
                   }`}
                 />
@@ -709,7 +709,7 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
               <span
                 className={`text-xs tabular-nums px-1.5 py-0.5 rounded-md ${
                   pendingTasks.length > 0
-                    ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                    ? "bg-neutral-100 text-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300"
                     : isPendingView
                       ? "bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300"
                       : "text-slate-400 dark:text-gray-500"

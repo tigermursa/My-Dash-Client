@@ -11,7 +11,6 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { NavItem } from "../types/NavTypes";
 import useAuth from "../hooks/useAuth";
 import NavItemsUpdateModal from "../components/modals/NavItemsUpdateModal";
-import ColorPicker from "../components/Ui/ColorPicker/ColorPicker";
 import ProfileSettings from "../components/Settings/ProfileSettings";
 import NotificationSettingsCard from "../components/Settings/NotificationSettingsCard";
 import FontSettingsCard from "../components/Settings/FontSettingsCard";
@@ -55,7 +54,7 @@ const Settings = () => {
 
   if (error) {
     return (
-      <div className="flex justify-center items-center h-screen text-red-500">
+      <div className="flex justify-center items-center h-screen text-neutral-500">
         Error loading navigation items
       </div>
     );
@@ -84,7 +83,6 @@ const Settings = () => {
             <ThemeToggle />
           </div>
         </div>
-        <ColorPicker />
       </div>
 
       <ProfileSettings />
@@ -126,7 +124,7 @@ const Settings = () => {
                   <td className="px-6 py-3 text-center">
                     <div className="flex justify-center space-x-4">
                       <FaEdit
-                        className="cursor-pointer text-blue-500 hover:text-blue-700"
+                        className="cursor-pointer text-neutral-500 hover:text-neutral-700"
                         onClick={() => openModal(item)}
                       />
                       <ToggleButton

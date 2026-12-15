@@ -268,15 +268,15 @@ const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 .ct-root, .ct-state-screen {
-  --ink: #0F1B2D;
-  --ink-2: #16263D;
-  --ink-3: #1E3350;
-  --gold: #D9A441;
-  --gold-deep: #B8842E;
+  --ink: #0a0a0a;
+  --ink-2: #141414;
+  --ink-3: #1f1f1f;
+  --gold: #fafafa;
+  --gold-deep: #d4d4d4;
   --gold-soft: rgba(217,164,65,0.16);
-  --teal: #5B8C89;
-  --parchment: #F4EFE6;
-  --muted: #8FA3B8;
+  --teal: #a3a3a3;
+  --parchment: #f5f5f5;
+  --muted: #8a8a8a;
   --font-display: 'Fraunces', serif;
   --font-body: 'Inter', -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
@@ -305,7 +305,7 @@ const CSS = `
 }
 
 .ct-state-error {
-  color: #E27D60;
+  color: #e5e5e5;
 }
 
 .ct-ambient {
@@ -447,7 +447,7 @@ const CSS = `
   color: rgba(244,239,230,0.85);
 }
 
-.ct-icon-morning { color: #E8B65A; }
+.ct-icon-morning { color: #fafafa; }
 .ct-icon-afternoon { color: var(--teal); }
 .ct-icon-other { color: var(--muted); }
 

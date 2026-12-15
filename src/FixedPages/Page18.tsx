@@ -8,7 +8,7 @@ import MainPage from "../components/MyDuty/MainPage";
  */
 const Page18 = () => {
   return (
-    <div className="ds-shell-border h-full overflow-hidden rounded-3xl border bg-[#0F1B2D]">
+    <div className="ds-shell-border h-full overflow-hidden rounded-3xl border bg-black">
       <MainPage />
     </div>
   );

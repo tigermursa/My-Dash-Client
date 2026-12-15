@@ -518,7 +518,7 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
           aria-label="Clear board"
           onClick={() => setShowClear(true)}
           disabled={elements.length === 0}
-          className="rounded-lg p-2 text-gray-600 transition hover:bg-red-500/10 hover:text-red-500 disabled:opacity-30 dark:text-gray-300"
+          className="rounded-lg p-2 text-gray-600 transition hover:bg-neutral-500/10 hover:text-neutral-500 disabled:opacity-30 dark:text-gray-300"
         >
           <Icon icon="mdi:delete-sweep-outline" className="text-xl" />
         </button>

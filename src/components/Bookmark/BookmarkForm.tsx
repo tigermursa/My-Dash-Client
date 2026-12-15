@@ -153,7 +153,7 @@ const BookmarksForm: React.FC<BookmarksFormProps> = ({
               />
             </div>
             {errors.name && (
-              <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
+              <p className="text-neutral-500 text-xs mt-1">{errors.name.message}</p>
             )}
           </div>
 
@@ -187,7 +187,7 @@ const BookmarksForm: React.FC<BookmarksFormProps> = ({
               />
             </div>
             {errors.url && (
-              <p className="text-red-500 text-xs mt-1">{errors.url.message}</p>
+              <p className="text-neutral-500 text-xs mt-1">{errors.url.message}</p>
             )}
           </div>
 
@@ -295,7 +295,7 @@ const BookmarksForm: React.FC<BookmarksFormProps> = ({
                 />
               )}
             />
-            <Icon icon="mdi:star" className="text-yellow-400" />
+            <Icon icon="mdi:star" className="text-neutral-400" />
             <span className="text-sm dark:text-gray-300">Mark as favorite</span>
           </label>
 

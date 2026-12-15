@@ -144,7 +144,7 @@ const WeeklyReviewPage: React.FC = () => {
     return (
       <div className="ds-page">
         <div className="ds-card mx-auto max-w-3xl p-8 text-center">
-          <Icon icon="mdi:calendar-remove" className="mx-auto text-4xl text-amber-500" />
+          <Icon icon="mdi:calendar-remove" className="mx-auto text-4xl text-neutral-500" />
           <h1 className="mt-3 text-lg font-bold text-gray-900 dark:text-white">
             Weekly Review is not available in Demo Mode
           </h1>
@@ -209,7 +209,7 @@ const WeeklyReviewPage: React.FC = () => {
         </p>
       ) : isError ? (
         <div className="ds-card p-8 text-center">
-          <p className="text-sm text-red-500">
+          <p className="text-sm text-neutral-500">
             {(error as Error)?.message || "Could not load this week."}
           </p>
           <button
@@ -241,7 +241,7 @@ const WeeklyReviewPage: React.FC = () => {
                 <Stat label="Overdue" value="Not tracked" hint="tasks have no due dates" />
               </div>
               {summary.productivity.completionDataIncomplete && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                <p className="mt-2 flex items-start gap-1.5 text-xs text-neutral-600 dark:text-neutral-400">
                   <Icon icon="mdi:information-outline" className="mt-0.5 shrink-0" />
                   Some older completed tasks predate completion-date tracking,
                   so this week’s completion count may be incomplete. Old
@@ -308,7 +308,7 @@ const WeeklyReviewPage: React.FC = () => {
                   <ul className="mt-1 space-y-1 text-sm text-gray-600 dark:text-gray-300">
                     {summary.skills.upcomingDeadlines.map((d) => (
                       <li key={`${d.skillName}-${d.targetDate}`} className="flex items-center gap-2">
-                        <Icon icon="mdi:calendar-clock" className="text-amber-500" />
+                        <Icon icon="mdi:calendar-clock" className="text-neutral-500" />
                         {d.skillName} — {formatDateOnly(d.targetDate)}
                       </li>
                     ))}
@@ -437,8 +437,8 @@ const WeeklyReviewPage: React.FC = () => {
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
                           g.isCompleted
-                            ? "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400"
-                            : "bg-amber-500/10 text-amber-600 ring-amber-500/25 dark:text-amber-400"
+                            ? "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
+                            : "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
                         }`}
                       >
                         {g.isCompleted ? "Completed" : "Pending"}

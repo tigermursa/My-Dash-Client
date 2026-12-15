@@ -20,16 +20,16 @@ const STATUS_META: Record<
 > = {
   prayed: {
     label: "Prayed",
-    pill: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-    // White/light completion state in both themes (dark text on light card).
-    card: "border-emerald-300 bg-white shadow-sm dark:border-emerald-500/50 dark:bg-slate-100 dark:text-gray-900",
-    tile: "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-glow",
+    pill: "bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-950",
+    // Strongest monochrome step (prayed = darkest tile / lightest in dark).
+    card: "border-neutral-400 bg-neutral-100 shadow-sm dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-50",
+    tile: "bg-gradient-to-br from-neutral-800 to-neutral-950 text-white",
   },
   missed: {
     label: "Missed",
-    pill: "bg-red-500/15 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-    card: "border-red-300 bg-red-50 shadow-sm dark:border-red-500/50 dark:bg-red-950/40",
-    tile: "bg-gradient-to-br from-red-400 to-red-600 text-white shadow-glow",
+    pill: "bg-neutral-500/15 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+    card: "border-neutral-300 bg-neutral-50 shadow-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300",
+    tile: "bg-gradient-to-br from-neutral-300 to-neutral-500 text-neutral-950",
   },
   not_marked: {
     label: "Not marked",
@@ -103,11 +103,11 @@ const SalahTracker: React.FC = () => {
     `flex min-h-11 touch-manipulation items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[0.94] ${
       active
         ? kind === "prayed"
-          ? "bg-emerald-500 text-white shadow-md ring-2 ring-emerald-300"
-          : "bg-red-500 text-white shadow-md ring-2 ring-red-300"
+          ? "bg-neutral-900 text-white shadow-md ring-2 ring-neutral-300 dark:bg-neutral-100 dark:text-neutral-950"
+          : "bg-neutral-500 text-white shadow-md ring-2 ring-neutral-300 dark:bg-neutral-600"
         : kind === "prayed"
-          ? "text-emerald-700 hover:bg-emerald-500/15 active:bg-emerald-500/25 dark:text-emerald-300"
-          : "text-red-600 hover:bg-red-500/15 active:bg-red-500/25 dark:text-red-300"
+          ? "text-neutral-700 hover:bg-neutral-500/15 active:bg-neutral-500/25 dark:text-neutral-300"
+          : "text-neutral-600 hover:bg-neutral-500/15 active:bg-neutral-500/25 dark:text-neutral-300"
     }`;
 
   const navBtn =
@@ -132,7 +132,7 @@ const SalahTracker: React.FC = () => {
     <div ref={scrollRef} className="h-full overflow-y-auto ds-scroll p-4 sm:p-6">
       <div className="mx-auto max-w-3xl">
         {/* ---------- Hero: title, date nav, See All ---------- */}
-        <div className="ds-shell-border relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary_one/15 via-white to-emerald-500/10 p-5 shadow-panel dark:from-primary_one/20 dark:via-gray-900 dark:to-emerald-950/30 sm:p-6">
+        <div className="ds-shell-border relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary_one/15 via-white to-neutral-500/10 p-5 shadow-panel dark:from-primary_one/20 dark:via-gray-900 dark:to-neutral-950/30 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
               <Icon icon="mdi:mosque" className="text-2xl" />
@@ -211,7 +211,7 @@ const SalahTracker: React.FC = () => {
                 <circle
                   cx="42" cy="42" r={R} fill="none" strokeWidth="8"
                   strokeLinecap="round"
-                  className="stroke-emerald-500 transition-[stroke-dashoffset] duration-500 ease-out"
+                  className="stroke-neutral-900 dark:stroke-neutral-100 transition-[stroke-dashoffset] duration-500 ease-out"
                   strokeDasharray={CIRC}
                   strokeDashoffset={CIRC - (CIRC * counts.prayed) / 5}
                 />
@@ -227,19 +227,19 @@ const SalahTracker: React.FC = () => {
             </div>
 
             <div className="grid min-w-52 flex-1 grid-cols-3 gap-2.5">
-              <div className="rounded-2xl bg-emerald-500/10 px-3 py-2.5 text-center ring-1 ring-emerald-500/20">
-                <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="rounded-2xl bg-neutral-500/10 px-3 py-2.5 text-center ring-1 ring-neutral-500/20">
+                <p className="text-xl font-extrabold text-neutral-600 dark:text-neutral-400">
                   {counts.prayed}
                 </p>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700/70 dark:text-emerald-300/70">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-700/70 dark:text-neutral-300/70">
                   Prayed
                 </p>
               </div>
-              <div className="rounded-2xl bg-red-500/10 px-3 py-2.5 text-center ring-1 ring-red-500/20">
-                <p className="text-xl font-extrabold text-red-600 dark:text-red-400">
+              <div className="rounded-2xl bg-neutral-500/10 px-3 py-2.5 text-center ring-1 ring-neutral-500/20">
+                <p className="text-xl font-extrabold text-neutral-600 dark:text-neutral-400">
                   {counts.missed}
                 </p>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-red-700/70 dark:text-red-300/70">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-700/70 dark:text-neutral-300/70">
                   Missed
                 </p>
               </div>
@@ -264,11 +264,11 @@ const SalahTracker: React.FC = () => {
             aria-label="Daily prayer completion"
           >
             <div
-              className="bg-emerald-500 transition-all duration-500"
+              className="bg-neutral-900 dark:bg-neutral-100 transition-all duration-500"
               style={{ width: `${(counts.prayed / 5) * 100}%` }}
             />
             <div
-              className="bg-red-500 transition-all duration-500"
+              className="bg-neutral-400 transition-all duration-500"
               style={{ width: `${(counts.missed / 5) * 100}%` }}
             />
           </div>
@@ -284,7 +284,7 @@ const SalahTracker: React.FC = () => {
           <div className="ds-card mt-5 p-8 text-center">
             <Icon
               icon="mdi:alert-circle-outline"
-              className="mx-auto mb-2 text-3xl text-red-400"
+              className="mx-auto mb-2 text-3xl text-neutral-400"
             />
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {(error as Error)?.message || "Failed to load this day."}

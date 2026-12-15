@@ -11,9 +11,9 @@ export const STATUS_STYLES: Record<LearningStatus, string> = {
   planned:
     "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
   learning:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+    "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300",
   completed:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300",
 };
 
 const MONTHS = [
@@ -85,7 +85,7 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
       }}
       className={`relative rounded-2xl border bg-white dark:bg-gray-800/80 p-4 shadow-sm transition-colors ${
         isCompleted
-          ? "border-emerald-200 dark:border-emerald-800/60"
+          ? "border-neutral-200 dark:border-neutral-800/60"
           : "border-gray-200 dark:border-gray-700 hover:border-primary_one/50"
       }`}
     >
@@ -105,7 +105,7 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
         <span
           className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ${
             isCompleted
-              ? "bg-emerald-500 text-white"
+              ? "bg-neutral-500 text-white"
               : "bg-gradient-to-br from-primary_one to-primary_one text-white"
           }`}
           title={`Step ${index + 1} in your learning roadmap`}
@@ -117,7 +117,7 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <h3
               className={`font-semibold truncate dark:text-gray-100 ${
-                isCompleted ? "line-through decoration-emerald-500/60" : ""
+                isCompleted ? "line-through decoration-neutral-500/60" : ""
               }`}
             >
               {skill.skillName}
@@ -139,7 +139,7 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
               <span
                 className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${
                   isOverdue
-                    ? "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300"
+                    ? "bg-neutral-100 text-neutral-600 dark:bg-neutral-900/40 dark:text-neutral-300"
                     : "bg-primary_one/10 text-primary_one"
                 }`}
               >
@@ -168,7 +168,7 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
             {isCompleted && (
               <button
                 onClick={onMoveToMySkills}
-                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-neutral-500 hover:bg-neutral-600 text-white transition-colors"
               >
                 <Icon icon="mdi:arrow-right-circle-outline" />
                 Move to My Skills
@@ -201,14 +201,14 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
             <button
               onClick={onEdit}
               aria-label={`Edit ${skill.skillName}`}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               <Icon icon="ph:pencil-simple-line" className="text-lg" />
             </button>
             <button
               onClick={onDelete}
               aria-label={`Delete ${skill.skillName}`}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               <Icon icon="ph:trash-simple" className="text-lg" />
             </button>

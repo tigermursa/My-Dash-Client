@@ -9,34 +9,22 @@
     document.documentElement.classList.remove("light", "dark");
     document.documentElement.classList.add(theme);
 
-    var primaryColor = localStorage.getItem("primaryColor") || "#00bfff";
-    document.documentElement.style.setProperty("--primary-color", primaryColor);
-    var hex = primaryColor.replace("#", "");
-    if (hex.length === 3)
-      hex = hex
-        .split("")
-        .map(function (c) {
-          return c + c;
-        })
-        .join("");
-    if (/^[0-9a-fA-F]{6}$/.test(hex)) {
-      var r = parseInt(hex.slice(0, 2), 16),
-        g = parseInt(hex.slice(2, 4), 16),
-        b = parseInt(hex.slice(4, 6), 16);
-      document.documentElement.style.setProperty(
-        "--primary-color-rgb",
-        r + " " + g + " " + b,
-      );
-      // Readable text on the primary color (mirrors ThemeContext).
-      var lum =
-        0.2126 * Math.pow(r / 255, 2.2) +
-        0.7152 * Math.pow(g / 255, 2.2) +
-        0.0722 * Math.pow(b / 255, 2.2);
-      document.documentElement.style.setProperty(
-        "--primary-contrast",
-        lum > 0.45 ? "#0f172a" : "#ffffff",
-      );
-    }
+    // Monochrome system (mirrors ThemeContext): light = black primary,
+    // pure dark = white primary. Any old colorful `primaryColor` pref is
+    // ignored here and removed by ThemeContext (safe migration).
+    var mono =
+      theme === "dark"
+        ? { color: "#fafafa", rgb: "250 250 250", contrast: "#0a0a0a" }
+        : { color: "#171717", rgb: "23 23 23", contrast: "#ffffff" };
+    document.documentElement.style.setProperty("--primary-color", mono.color);
+    document.documentElement.style.setProperty(
+      "--primary-color-rgb",
+      mono.rgb,
+    );
+    document.documentElement.style.setProperty(
+      "--primary-contrast",
+      mono.contrast,
+    );
 
     // Global font stack (mirrors src/lib/fontSettings.ts stacks).
     var FONT_STACKS = {

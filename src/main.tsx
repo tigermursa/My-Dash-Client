@@ -13,30 +13,38 @@ import "@fontsource/bebas-neue";
 import "./index.css";
 import { RouterProvider } from "react-router-dom";
 import router from "./routes/routes.tsx";
-import { ThemeProvider } from "./contexts/ThemeContext.tsx";
+import { ThemeProvider, useTheme } from "./contexts/ThemeContext.tsx";
 import TanstackProvider from "./providers/TanstackProvider.tsx";
 import { Slide, ToastContainer } from "react-toastify";
 import { MotionConfig } from "framer-motion";
 import "react-toastify/dist/ReactToastify.css";
+
+/** Toast container follows the active light/dark theme. */
+const ThemedToastContainer: React.FC = () => {
+  const { theme } = useTheme();
+  return (
+    <ToastContainer
+      position="top-center"
+      autoClose={2500}
+      transition={Slide}
+      hideProgressBar={false}
+      newestOnTop
+      closeOnClick
+      rtl={false}
+      pauseOnFocusLoss
+      draggable
+      pauseOnHover
+      theme={theme}
+    />
+  );
+};
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <TanstackProvider>
       <MotionConfig reducedMotion="user">
         <ThemeProvider>
-        <ToastContainer
-          position="top-center"
-          autoClose={2500}
-          transition={Slide}
-          hideProgressBar={false}
-          newestOnTop
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="dark"
-        />
+        <ThemedToastContainer />
         <RouterProvider router={router} />
         </ThemeProvider>
       </MotionConfig>

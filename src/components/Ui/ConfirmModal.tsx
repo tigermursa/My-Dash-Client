@@ -33,7 +33,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
       className="w-full max-w-sm p-6 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-2xl text-center"
       onClick={(e) => e.stopPropagation()}
     >
-      <span className="mx-auto mb-3 w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-500 flex items-center justify-center">
+      <span className="mx-auto mb-3 w-12 h-12 rounded-full bg-neutral-100 dark:bg-neutral-900/30 text-neutral-500 flex items-center justify-center">
         <Icon icon="mdi:alert-circle-outline" className="text-2xl" />
       </span>
       <h3 className="text-lg font-bold dark:text-white">{title}</h3>
@@ -51,7 +51,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="px-5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+          className="px-5 py-2 rounded-xl bg-neutral-500 hover:bg-neutral-600 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
         >
           {busy && <Icon icon="mdi:loading" className="animate-spin" />}
           {confirmLabel}

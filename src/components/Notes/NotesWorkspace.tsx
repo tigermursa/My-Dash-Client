@@ -552,7 +552,7 @@ const NotesWorkspace: React.FC = () => {
           {isLoading ? (
             <div className="py-2">{/* sidebar list skeleton */}<NotesListSkeleton /></div>
           ) : isError ? (
-            <p className="py-8 text-center text-sm text-red-500">
+            <p className="py-8 text-center text-sm text-neutral-500">
               Failed to load notes. Please refresh.
             </p>
           ) : visibleNotes.length === 0 ? (
@@ -647,7 +647,7 @@ const NotesWorkspace: React.FC = () => {
                           title="Delete note"
                           aria-label="Delete note"
                           onClick={() => setDeleting(note)}
-                          className="rounded-md bg-white/90 p-1 text-gray-500 shadow-sm hover:text-red-500 dark:bg-gray-800"
+                          className="rounded-md bg-white/90 p-1 text-gray-500 shadow-sm hover:text-neutral-500 dark:bg-gray-800"
                         >
                           <Icon icon="mdi:trash-can-outline" />
                         </button>
@@ -734,9 +734,9 @@ const NotesWorkspace: React.FC = () => {
               <span
                 className={`flex items-center gap-1 text-xs font-medium ${
                   status === "error"
-                    ? "text-red-500"
+                    ? "text-neutral-500"
                     : status === "saved"
-                      ? "text-emerald-600 dark:text-emerald-400"
+                      ? "text-neutral-600 dark:text-neutral-400"
                       : "text-gray-400"
                 }`}
               >
@@ -782,7 +782,7 @@ const NotesWorkspace: React.FC = () => {
                   title="Delete note"
                   aria-label="Delete note"
                   onClick={() => setDeleting(activeSummary)}
-                  className="rounded-lg p-2 text-gray-500 transition hover:bg-red-500/10 hover:text-red-500 dark:text-gray-300"
+                  className="rounded-lg p-2 text-gray-500 transition hover:bg-neutral-500/10 hover:text-neutral-500 dark:text-gray-300"
                 >
                   <Icon icon="mdi:trash-can-outline" className="text-lg" />
                 </button>

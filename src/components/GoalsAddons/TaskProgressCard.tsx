@@ -80,11 +80,11 @@ const TaskProgressCard: React.FC<TaskProgressCardProps> = ({
               </p>
             </div>
 
-            <div className="rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2 border border-emerald-100 dark:border-emerald-900/40">
-              <p className="text-xs text-emerald-700 dark:text-emerald-400">
+            <div className="rounded-lg bg-neutral-50/70 dark:bg-neutral-950/30 px-3 py-2 border border-neutral-100 dark:border-neutral-900/40">
+              <p className="text-xs text-neutral-700 dark:text-neutral-400">
                 Completed
               </p>
-              <p className="text-lg font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+              <p className="text-lg font-semibold tabular-nums text-neutral-700 dark:text-neutral-300">
                 {completed}
               </p>
             </div>

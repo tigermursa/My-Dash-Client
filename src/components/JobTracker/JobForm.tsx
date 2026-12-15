@@ -94,7 +94,7 @@ const JobForm: React.FC<JobFormProps> = ({
                 className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-primary_one focus:border-transparent"
               />
               {errors.company && (
-                <span className="text-red-500 text-sm">Required field</span>
+                <span className="text-neutral-500 text-sm">Required field</span>
               )}
             </div>
 
@@ -108,7 +108,7 @@ const JobForm: React.FC<JobFormProps> = ({
                 className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-primary_one focus:border-transparent"
               />
               {errors.position && (
-                <span className="text-red-500 text-sm">Required field</span>
+                <span className="text-neutral-500 text-sm">Required field</span>
               )}
             </div>
           </div>
@@ -136,7 +136,7 @@ const JobForm: React.FC<JobFormProps> = ({
                 className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-primary_one focus:border-transparent"
               />
               {errors.location && (
-                <span className="text-red-500 text-sm">Required field</span>
+                <span className="text-neutral-500 text-sm">Required field</span>
               )}
             </div>
 
@@ -219,7 +219,7 @@ const JobForm: React.FC<JobFormProps> = ({
                 className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-primary_one focus:border-transparent"
               />
               {errors.appliedDate && (
-                <span className="text-red-500 text-sm">Required field</span>
+                <span className="text-neutral-500 text-sm">Required field</span>
               )}
             </div>
           </div>

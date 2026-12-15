@@ -123,10 +123,10 @@ const LayoutWithCalendar: React.FC<LayoutWithCalendarProps> = ({
                             <span
                               className={`text-xs font-medium px-2.5 py-0.5 rounded-full whitespace-nowrap ${
                                 daysLeft === 0
-                                  ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"
+                                  ? "bg-neutral-100 dark:bg-neutral-900/50 text-neutral-700 dark:text-neutral-300"
                                   : daysLeft === 1
-                                  ? "bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300"
-                                  : "bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200"
+                                  ? "bg-neutral-100 dark:bg-neutral-900/50 text-neutral-700 dark:text-neutral-300"
+                                  : "bg-neutral-100 dark:bg-neutral-900/50 text-neutral-800 dark:text-neutral-200"
                               }`}
                             >
                               {formatCountdownBadge(daysLeft)}

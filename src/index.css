@@ -13,24 +13,24 @@
    ============================================================ */
 
 :root {
-  --ds-bg: #eef2f7;
+  /* LIGHT THEME — strictly monochromatic: white, black, grays. */
+  --ds-bg: #ffffff;
   --ds-surface: #ffffff;
-  --ds-surface-soft: #f8fafc;
-  --ds-border: #e2e8f0;
-  /* Semantic text/surface/inputs — every component should prefer these
-     over hard-coded gray-* utilities so light/dark stay consistent. */
-  --ds-text: #0f172a;
-  --ds-text-muted: #5b6b82;
+  --ds-surface-soft: #f5f5f5;
+  --ds-border: #e5e5e5;
+  --ds-text: #111111;
+  --ds-text-muted: #525252;
   --ds-input-bg: #ffffff;
-  --ds-hover: #f1f5f9;
-  --ds-success: #047857;
-  --ds-success-soft: rgb(16 185 129 / 0.12);
-  --ds-warning: #b45309;
-  --ds-warning-soft: rgb(245 158 11 / 0.14);
-  --ds-danger: #b91c1c;
-  --ds-danger-soft: rgb(239 68 68 / 0.12);
-  --ds-info: #0369a1;
-  --ds-info-soft: rgb(14 165 233 / 0.12);
+  --ds-hover: #f5f5f5;
+  /* Status semantics in grayscale (meaning carried by icon/label/weight). */
+  --ds-success: #171717;
+  --ds-success-soft: rgb(23 23 23 / 0.08);
+  --ds-warning: #404040;
+  --ds-warning-soft: rgb(64 64 64 / 0.10);
+  --ds-danger: #262626;
+  --ds-danger-soft: rgb(38 38 38 / 0.10);
+  --ds-info: #171717;
+  --ds-info-soft: rgb(23 23 23 / 0.08);
   --ds-shadow: 0 1px 3px rgb(15 23 42 / 0.06), 0 8px 24px -12px rgb(15 23 42 / 0.12);
   --ds-shadow-lg: 0 12px 32px -12px rgb(15 23 42 / 0.18);
   --ds-radius: 1rem;
@@ -44,22 +44,24 @@
 }
 
 .dark {
-  --ds-bg: #0b1120;
-  --ds-surface: #131b2e;
-  --ds-surface-soft: #1b2740;
-  --ds-border: #26334d;
-  --ds-text: #f1f5f9;
-  --ds-text-muted: #94a3b8;
-  --ds-input-bg: #0f172a;
-  --ds-hover: #1e293b;
-  --ds-success: #34d399;
-  --ds-success-soft: rgb(16 185 129 / 0.16);
-  --ds-warning: #fbbf24;
-  --ds-warning-soft: rgb(245 158 11 / 0.16);
-  --ds-danger: #f87171;
-  --ds-danger-soft: rgb(239 68 68 / 0.16);
-  --ds-info: #38bdf8;
-  --ds-info-soft: rgb(14 165 233 / 0.16);
+  /* PURE DARK THEME — strictly monochromatic: black, charcoal, white, grays.
+     No chromatic accents anywhere (primary, statuses all grayscale). */
+  --ds-bg: #000000;
+  --ds-surface: #0a0a0a;
+  --ds-surface-soft: #141414;
+  --ds-border: #262626;
+  --ds-text: #fafafa;
+  --ds-text-muted: #a3a3a3;
+  --ds-input-bg: #0a0a0a;
+  --ds-hover: #171717;
+  --ds-success: #fafafa;
+  --ds-success-soft: rgb(250 250 250 / 0.10);
+  --ds-warning: #d4d4d4;
+  --ds-warning-soft: rgb(212 212 212 / 0.12);
+  --ds-danger: #e5e5e5;
+  --ds-danger-soft: rgb(229 229 229 / 0.10);
+  --ds-info: #fafafa;
+  --ds-info-soft: rgb(250 250 250 / 0.10);
   --ds-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.45);
   --ds-shadow-lg: 0 12px 32px -12px rgb(0 0 0 / 0.55);
   --ds-theme-border: color-mix(in srgb, var(--primary-color) 48%, transparent);
@@ -82,12 +84,12 @@
     background:
       radial-gradient(
         900px 500px at 85% -10%,
-        color-mix(in srgb, var(--primary-color) 12%, transparent),
+        color-mix(in srgb, var(--ds-text) 5%, transparent),
         transparent 60%
       ),
       radial-gradient(
         700px 450px at -10% 110%,
-        color-mix(in srgb, var(--primary-color) 8%, transparent),
+        color-mix(in srgb, var(--ds-text) 4%, transparent),
         transparent 60%
       ),
       var(--ds-bg);

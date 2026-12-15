@@ -32,7 +32,7 @@ const FieldError: React.FC<{
   const error = errors[name];
   if (!error) return null;
   return (
-    <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-500 dark:text-red-400">
+    <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
       <Icon icon="mdi:alert-circle-outline" className="text-sm" />
       {String(error.message ?? "Invalid value")}
     </p>
@@ -182,7 +182,7 @@ const ExperienceForm: React.FC<ExperienceFormProps> = ({
           render={({ field }) => (
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-gray-300 text-neutral-600 focus:ring-neutral-500"
               checked={field.value}
               onChange={(e) => field.onChange(e.target.checked)}
               onBlur={field.onBlur}

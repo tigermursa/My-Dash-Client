@@ -6,20 +6,35 @@ import {
   type FontStyleId,
 } from "../lib/fontSettings";
 
-type Theme = "light" | "dark";
+/**
+ * MY DASH has exactly TWO themes (no color customization anymore):
+ *  - light: clean white, black text, gray borders ("#171717" primary)
+ *  - pure dark: black/charcoal, white text, grayscale only ("#fafafa")
+ * The previous colorful `primaryColor` preference is migrated away:
+ * stored values are ignored and removed. `primary_one` utilities derive
+ * from `--primary-color-rgb`; text on primary fills uses
+ * `--primary-contrast` for guaranteed readability.
+ * Pre-paint application lives in public/theme-init.js (keep in sync).
+ */
 
-const DEFAULT_PRIMARY_COLOR = "#00bfff";
+type Theme = "light" | "dark";
 
 type ThemeContextType = {
   theme: Theme;
   toggleTheme: () => void;
-  primaryColor: string;
-  setPrimaryColor: (color: string) => void;
   fontStyle: FontStyleId;
   setFontStyle: (id: FontStyleId) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+
+const MONO_PRIMARY: Record<
+  Theme,
+  { color: string; rgb: string; contrast: string }
+> = {
+  light: { color: "#171717", rgb: "23 23 23", contrast: "#ffffff" },
+  dark: { color: "#fafafa", rgb: "250 250 250", contrast: "#0a0a0a" },
+};
 
 function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
@@ -32,94 +47,45 @@ function getInitialTheme(): Theme {
     : "light";
 }
 
-export function hexToRgbChannels(hex: string): string {
-  const clean = hex.trim().replace("#", "");
-  const full =
-    clean.length === 3
-      ? clean.split("").map((c) => c + c).join("")
-      : clean;
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) return "0 191 255";
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
-  return `${r} ${g} ${b}`;
-}
-
-/**
- * Readable text color ON the primary color: white for dark primaries,
- * near-black for light ones (luminance threshold ~0.45). Fixes unreadable
- * white-on-yellow style buttons/chips when users pick light primaries.
- */
-export function primaryContrastColor(hex: string): string {
-  const clean = hex.trim().replace("#", "");
-  const full =
-    clean.length === 3
-      ? clean.split("").map((c) => c + c).join("")
-      : clean;
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) return "#ffffff";
-  const rgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
-  const lin = rgb.map((c) =>
-    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4),
-  );
-  const luminance = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-  return luminance > 0.45 ? "#0f172a" : "#ffffff";
-}
-
-function applyPrimaryColorVars(color: string): void {
-  document.documentElement.style.setProperty("--primary-color", color);
+function applyMonochromePrimary(theme: Theme): void {
+  const mono = MONO_PRIMARY[theme];
+  document.documentElement.style.setProperty("--primary-color", mono.color);
   document.documentElement.style.setProperty(
     "--primary-color-rgb",
-    hexToRgbChannels(color),
+    mono.rgb,
   );
   document.documentElement.style.setProperty(
     "--primary-contrast",
-    primaryContrastColor(color),
+    mono.contrast,
   );
-}
-
-function getInitialPrimaryColor(): string {
-  if (typeof window === "undefined") return DEFAULT_PRIMARY_COLOR;
-  return localStorage.getItem("primaryColor") || DEFAULT_PRIMARY_COLOR;
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [primaryColor, setPrimaryColorState] = useState<string>(
-    getInitialPrimaryColor
-  );
   const [fontStyle, setFontStyleState] = useState<FontStyleId>(
-    loadFontStyleId
+    loadFontStyleId,
   );
 
-  // Apply the theme class to <html> element and save to localStorage when theme changes
+  // Apply the theme class + monochrome primary; migrate away from the
+  // removed colorful-preference system (old `primaryColor` is deleted).
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
     document.documentElement.classList.add(theme);
+    applyMonochromePrimary(theme);
     localStorage.setItem("theme", theme);
+    localStorage.removeItem("primaryColor");
   }, [theme]);
 
-  // Apply primary color CSS variable and save to localStorage when primaryColor changes
-  useEffect(() => {
-    applyPrimaryColorVars(primaryColor);
-    localStorage.setItem("primaryColor", primaryColor);
-  }, [primaryColor]);
-
-  const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
-  };
-
-  const setPrimaryColor = (color: string) => {
-    setPrimaryColorState(color);
-    applyPrimaryColorVars(color);
-    localStorage.setItem("primaryColor", color);
-  };
-
-  // Apply the global font stack + persist (restored in theme-init.js
+  // Apply the global font stack + persist (theme-init.js restores it
   // before first paint to avoid a font flash on reload).
   useEffect(() => {
     applyFontStyle(fontStyle);
     localStorage.setItem(FONT_STYLE_KEY, fontStyle);
   }, [fontStyle]);
+
+  const toggleTheme = () => {
+    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
+  };
 
   const setFontStyle = (id: FontStyleId) => {
     setFontStyleState(id);
@@ -129,14 +95,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider
-      value={{
-        theme,
-        toggleTheme,
-        primaryColor,
-        setPrimaryColor,
-        fontStyle,
-        setFontStyle,
-      }}
+      value={{ theme, toggleTheme, fontStyle, setFontStyle }}
     >
       {children}
     </ThemeContext.Provider>

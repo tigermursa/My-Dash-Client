@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { toast } from "react-toastify";
 import useAuth from "../hooks/useAuth";
+import { useTheme } from "../contexts/ThemeContext";
 import {
   useCreateScreenTimeSession,
   useScreenTimeSessions,
@@ -94,6 +95,7 @@ const StatCard: React.FC<{
 );
 
 const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) => {
+  const { theme } = useTheme();
   const today = getAppTodayISO();
   const stats = useMemo(() => computeScreenTimeStats(session), [session]);
   const upsertMutation = useUpsertScreenTimeEntry();
@@ -202,13 +204,13 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
           label="Recorded days"
           value={String(stats.recordedDays)}
           icon="mdi:check-circle-outline"
-          tone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20"
+          tone="bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-neutral-500/20"
         />
         <StatCard
           label="Remaining days"
           value={String(stats.remainingDays)}
           icon="mdi:timer-sand"
-          tone="bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20"
+          tone="bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-neutral-500/20"
         />
         <StatCard
           label="Average daily"
@@ -218,7 +220,7 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
               : formatMinutes(stats.averageMinutes)
           }
           icon="mdi:chart-line"
-          tone="bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/20"
+          tone="bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-neutral-500/20"
         />
         <StatCard
           label="Daily target"
@@ -239,7 +241,7 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
             className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${
               session.status === "completed"
                 ? "bg-slate-500/10 text-slate-600 ring-slate-500/25 dark:text-slate-300"
-                : "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400"
+                : "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
             }`}
           >
             {session.status === "completed" ? "Completed" : "Active"}
@@ -248,8 +250,8 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 ${
                 onTarget
-                  ? "bg-emerald-500/10 text-emerald-700 ring-emerald-500/30 dark:text-emerald-300"
-                  : "bg-amber-500/10 text-amber-700 ring-amber-500/30 dark:text-amber-300"
+                  ? "bg-neutral-500/10 text-neutral-700 ring-neutral-500/30 dark:text-neutral-300"
+                  : "bg-neutral-500/10 text-neutral-700 ring-neutral-500/30 dark:text-neutral-300"
               }`}
             >
               <Icon
@@ -313,10 +315,10 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
                 <span
                   className={`mt-0.5 block text-[10px] font-semibold ${
                     recorded
-                      ? "text-emerald-600 dark:text-emerald-400"
+                      ? "text-neutral-600 dark:text-neutral-400"
                       : date > today
                         ? "text-gray-400"
-                        : "text-amber-600 dark:text-amber-400"
+                        : "text-neutral-600 dark:text-neutral-400"
                   }`}
                 >
                   {recorded
@@ -408,7 +410,7 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
               />
             </label>
             {selectedDate > today ? (
-              <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+              <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
                 Future dates cannot have completed screen-time records yet.
               </p>
             ) : (
@@ -468,13 +470,13 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
                 />
                 <ReferenceLine
                   y={session.dailyTargetMinutes}
-                  stroke="#f59e0b"
+                  stroke="#8a8a8a"
                   strokeDasharray="6 3"
                   label={{
                     value: `Target ${formatMinutes(session.dailyTargetMinutes)}`,
                     position: "insideTopRight",
                     fontSize: 11,
-                    fill: "#f59e0b",
+                    fill: "#8a8a8a",
                   }}
                 />
                 <Bar
@@ -493,8 +495,10 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
                         point.minutes === null
                           ? "transparent"
                           : point.minutes > session.dailyTargetMinutes
-                            ? "#f59e0b"
-                            : "#10b981"
+                            ? "#8a8a8a"
+                            : theme === "dark"
+                              ? "#fafafa"
+                              : "#171717"
                       }
                     />
                   ))}
@@ -615,7 +619,7 @@ const ScreenTimePage: React.FC = () => {
           <div className="ds-card p-8 text-center">
             <Icon
               icon="mdi:cellphone-off"
-              className="mx-auto text-4xl text-amber-500"
+              className="mx-auto text-4xl text-neutral-500"
             />
             <h1 className="mt-3 text-lg font-bold text-gray-900 dark:text-white">
               Screen Time Tracker is not available in Demo Mode
@@ -661,7 +665,7 @@ const ScreenTimePage: React.FC = () => {
           </p>
         ) : isError ? (
           <div className="ds-card p-8 text-center">
-            <p className="text-sm text-red-500">
+            <p className="text-sm text-neutral-500">
               Could not load your screen time sessions.
             </p>
             <button
@@ -788,7 +792,7 @@ const ScreenTimePage: React.FC = () => {
                       className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
                         s.status === "completed"
                           ? "bg-slate-500/10 text-slate-600 ring-slate-500/25 dark:text-slate-300"
-                          : "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400"
+                          : "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
                       }`}
                     >
                       {s.status === "completed" ? "Completed" : "Active"}

@@ -26,16 +26,16 @@ const STATUS_META: Record<
   ongoing: {
     label: "Ongoing",
     badge:
-      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25",
-    dot: "bg-emerald-500",
-    rail: "bg-emerald-500",
+      "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-1 ring-neutral-500/25",
+    dot: "bg-neutral-500",
+    rail: "bg-neutral-500",
   },
   upcoming: {
     label: "Upcoming",
     badge:
-      "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25",
-    dot: "bg-amber-500",
-    rail: "bg-amber-500",
+      "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 ring-1 ring-neutral-500/25",
+    dot: "bg-neutral-500",
+    rail: "bg-neutral-500",
   },
   past: {
     label: "Completed",
@@ -145,7 +145,7 @@ const ExperienceCard: React.FC<ExperienceCardProps> = ({
               {experience.companyName}
             </h3>
             {isCurrentCompany ? (
-              <span className="inline-flex animate-pulse items-center gap-1.5 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
+              <span className="inline-flex animate-pulse items-center gap-1.5 rounded-full bg-neutral-500 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 {isPresent ? "Currently Working · Present" : "Present"}
               </span>
@@ -229,7 +229,7 @@ const ExperienceCard: React.FC<ExperienceCardProps> = ({
               type="button"
               onClick={handleDelete}
               aria-label={`Delete ${experience.companyName}`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-red-400 hover:text-red-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:border-red-400/60 dark:hover:text-red-400"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-neutral-400 hover:text-neutral-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:border-neutral-400/60 dark:hover:text-neutral-400"
             >
               <Icon icon="mdi:trash-can-outline" className="text-lg" />
               Delete

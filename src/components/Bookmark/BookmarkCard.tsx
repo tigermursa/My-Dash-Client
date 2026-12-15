@@ -80,7 +80,7 @@ const BookmarksCard: React.FC<BookmarksCardProps> = ({
           >
             <Icon
               icon={isFavorite ? "mdi:star" : "mdi:star-outline"}
-              className={`text-xl ${isFavorite ? "text-yellow-400" : "text-gray-300 dark:text-gray-600 hover:text-yellow-400"}`}
+              className={`text-xl ${isFavorite ? "text-neutral-400" : "text-gray-300 dark:text-gray-600 hover:text-neutral-400"}`}
             />
           </button>
         </div>
@@ -142,7 +142,7 @@ const BookmarksCard: React.FC<BookmarksCardProps> = ({
               onClick={onDelete}
               aria-label={`Delete ${bookmark.name}`}
               title="Delete"
-              className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/20 transition-colors"
             >
               <Icon icon="mdi:trash-can-outline" className="text-lg" />
             </button>

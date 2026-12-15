@@ -48,14 +48,14 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, onEdit, onDelete }) => {
           <button
             onClick={onEdit}
             aria-label={`Edit ${skill.skillName}`}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             <Icon icon="ph:pencil-simple-line" className="text-lg" />
           </button>
           <button
             onClick={onDelete}
             aria-label={`Delete ${skill.skillName}`}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             <Icon icon="ph:trash-simple" className="text-lg" />
           </button>

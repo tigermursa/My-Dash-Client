@@ -268,11 +268,11 @@ const Projects: React.FC = () => {
       {isLoading ? (
         <CardsSkeleton count={6} />
       ) : isError ? (
-        <div className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-300 p-4 rounded-xl flex items-center justify-between gap-3">
+        <div className="bg-neutral-100 dark:bg-neutral-900/30 text-neutral-600 dark:text-neutral-300 p-4 rounded-xl flex items-center justify-between gap-3">
           <span>Error fetching projects. Please try again.</span>
           <button
             onClick={() => refetch()}
-            className="shrink-0 px-3 py-1.5 bg-red-500 text-white rounded-lg text-sm"
+            className="shrink-0 px-3 py-1.5 bg-neutral-500 text-white rounded-lg text-sm"
           >
             Retry
           </button>

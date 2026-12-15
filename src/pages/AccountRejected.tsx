@@ -32,13 +32,13 @@ export default function AccountRejected() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4 py-10">
       <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-xl p-6 sm:p-8 space-y-6">
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border border-red-200 dark:border-red-800">
+        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">
           <Icon icon="mdi:close-circle-outline" className="text-sm" />
           Account Rejected
         </span>
 
         <div className="flex items-start gap-4">
-          <div className="p-3 rounded-2xl bg-red-500/10 text-red-500 shrink-0">
+          <div className="p-3 rounded-2xl bg-neutral-500/10 text-neutral-500 shrink-0">
             <Icon icon="mdi:shield-alert-outline" className="text-3xl" />
           </div>
           <div>
@@ -75,7 +75,7 @@ export default function AccountRejected() {
               disabled={logoutMutation.isPending}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium transition-colors disabled:opacity-50"
             >
-              <Icon icon="mdi:logout" className="text-lg text-red-500" />
+              <Icon icon="mdi:logout" className="text-lg text-neutral-500" />
               {logoutMutation.isPending ? "Logging out..." : "Logout"}
             </button>
           )}

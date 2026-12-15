@@ -126,7 +126,7 @@ export default function AuthForm({ type }: AuthFormProps) {
               : "Enter your information below to create your account"}
           </p>
         </div>
-        {error && <p className="text-red-500 text-center">{error}</p>}
+        {error && <p className="text-neutral-500 text-center">{error}</p>}
         <form onSubmit={handleSubmit} className="space-y-4">
           {type === "sign-up" && (
             <div className="space-y-2">
@@ -199,7 +199,7 @@ export default function AuthForm({ type }: AuthFormProps) {
           </div>
           <button
             type="submit"
-            className="w-full py-2 px-4 bg-primary_one hover:bg-red-700 text-white font-semibold rounded-md focus:outline-none focus:ring-2 focus:ring-primary_one focus:ring-offset-2 focus:ring-offset-gray-800"
+            className="w-full py-2 px-4 bg-primary_one hover:bg-neutral-700 text-white font-semibold rounded-md focus:outline-none focus:ring-2 focus:ring-primary_one focus:ring-offset-2 focus:ring-offset-gray-800"
             disabled={loading}
           >
             {loading

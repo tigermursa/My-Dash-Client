@@ -91,7 +91,7 @@ const TaskItemCard: React.FC<TaskItemCardProps> = ({
       transition={{ duration: 0.18 }}
       className={`group relative flex items-start gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-xl border bg-white dark:bg-gray-800/90 transition-colors select-none ${
         task.important
-          ? "border-amber-300 dark:border-amber-600/70 bg-amber-50/30 dark:bg-amber-950/10"
+          ? "border-neutral-300 dark:border-neutral-600/70 bg-neutral-50/30 dark:bg-neutral-950/10"
           : "border-slate-200 dark:border-gray-700/80 hover:border-slate-300 dark:hover:border-gray-600"
       }`}
     >
@@ -117,8 +117,8 @@ const TaskItemCard: React.FC<TaskItemCardProps> = ({
         aria-pressed={task.isCompleted}
         className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one ${
           task.isCompleted
-            ? "bg-emerald-500 border-emerald-500 text-white"
-            : "border-slate-300 dark:border-gray-500 hover:border-emerald-500 dark:hover:border-emerald-400"
+            ? "bg-neutral-500 border-neutral-500 text-white"
+            : "border-slate-300 dark:border-gray-500 hover:border-neutral-500 dark:hover:border-neutral-400"
         }`}
       >
         {task.isCompleted && <Icon icon="mdi:check" width={14} />}
@@ -209,8 +209,8 @@ const TaskItemCard: React.FC<TaskItemCardProps> = ({
             }
             className={`p-1.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one ${
               task.important
-                ? "text-amber-500 hover:bg-amber-100/70 dark:hover:bg-amber-900/30"
-                : "text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-gray-700"
+                ? "text-neutral-500 hover:bg-neutral-100/70 dark:hover:bg-neutral-900/30"
+                : "text-slate-400 hover:text-neutral-500 hover:bg-slate-100 dark:hover:bg-gray-700"
             }`}
             title={task.important ? "Important" : "Mark important"}
           >
@@ -225,7 +225,7 @@ const TaskItemCard: React.FC<TaskItemCardProps> = ({
             onClick={startEditing}
             disabled={isBusy}
             aria-label="Edit task"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-slate-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
             title="Edit task"
           >
             <Icon icon="mdi:pencil-outline" width={18} />
@@ -236,7 +236,7 @@ const TaskItemCard: React.FC<TaskItemCardProps> = ({
             onClick={() => onDeleteTask(task.id)}
             disabled={isBusy}
             aria-label="Delete task"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-950/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
             title="Delete task"
           >
             <Icon icon="mdi:delete-outline" width={18} />

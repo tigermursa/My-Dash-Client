@@ -136,7 +136,7 @@ const Dates = () => {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-red-500">
+      <div className="flex flex-col items-center justify-center p-8 text-neutral-500">
         <Icon icon="mdi:alert-circle-outline" className="text-4xl mb-2" />
         <p>Error fetching events</p>
       </div>
@@ -271,7 +271,7 @@ const Dates = () => {
                 Upcoming Events
               </h2>
               {todayCount > 0 && (
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300">
                   {todayCount} today
                 </span>
               )}
@@ -295,10 +295,10 @@ const Dates = () => {
                         <span
                           className={`text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${
                             daysLeft === 0
-                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"
+                              ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300"
                               : daysLeft === 1
-                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
-                              : "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"
+                              ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300"
+                              : "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300"
                           }`}
                         >
                           {daysLeft === 0

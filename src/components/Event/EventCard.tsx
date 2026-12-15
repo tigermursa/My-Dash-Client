@@ -28,9 +28,9 @@ const EventCard: React.FC<DateEventCardProps> = ({
   const isPast = daysLeft !== null && daysLeft < 0;
 
   const badgeStyle = isToday
-    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"
+    ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300"
     : isTomorrow
-    ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+    ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300"
     : isPast
     ? "bg-gray-100 text-gray-600 dark:bg-gray-700/70 dark:text-gray-400"
     : "bg-primary_one/10 text-primary_one";
@@ -44,7 +44,7 @@ const EventCard: React.FC<DateEventCardProps> = ({
       whileHover={{ y: -2 }}
       className={`group w-full p-5 rounded-2xl bg-white dark:bg-gray-800/80 shadow-sm hover:shadow-md transition-all border ${
         isToday
-          ? "border-emerald-400/70 dark:border-emerald-500/60"
+          ? "border-neutral-400/70 dark:border-neutral-500/60"
           : "border-gray-200 dark:border-gray-700/80 hover:border-primary_one/60 dark:hover:border-primary_one/60"
       }`}
     >
@@ -96,7 +96,7 @@ const EventCard: React.FC<DateEventCardProps> = ({
             type="button"
             onClick={onDelete}
             aria-label={`Delete ${event.eventName}`}
-            className="p-1.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-gray-500 hover:text-red-500 dark:text-gray-400"
+            className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-900/30 rounded-lg transition-colors text-gray-500 hover:text-neutral-500 dark:text-gray-400"
           >
             <Icon icon="mdi:trash-can-outline" className="text-lg" />
           </button>
@@ -122,7 +122,7 @@ const EventCard: React.FC<DateEventCardProps> = ({
         </span>
 
         {isToday && (
-          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
             0 days left
           </span>
         )}

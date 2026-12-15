@@ -11,8 +11,8 @@ interface ProjectCardProps {
 }
 
 export const PROJECT_STATUS_STYLES: Record<ProjectStatus, string> = {
-  "in-progress": "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200",
-  completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200",
+  "in-progress": "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-200",
+  completed: "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-200",
   planned: "bg-primary_one/10 text-primary_one dark:bg-primary_one/20",
 };
 
@@ -94,7 +94,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         onClick={() => onEdit(project)}
         aria-label={`Edit ${project.projectName}`}
         title="Edit"
-        className="p-2 rounded-lg text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+        className="p-2 rounded-lg text-gray-400 hover:text-neutral-600 dark:hover:text-neutral-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
       >
         <Icon icon="mdi:pencil" className="text-lg" />
       </button>
@@ -102,7 +102,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         onClick={() => project._id && onDelete(project._id)}
         aria-label={`Delete ${project.projectName}`}
         title="Delete"
-        className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+        className="p-2 rounded-lg text-gray-400 hover:text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/20 transition-colors"
       >
         <Icon icon="mdi:trash-can-outline" className="text-lg" />
       </button>

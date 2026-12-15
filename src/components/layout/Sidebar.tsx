@@ -232,7 +232,7 @@ export default function Sidebar() {
               <span className="absolute -top-3 left-4 rotate-12">
                 <Icon
                   icon="lucide:crown"
-                  className="h-4 w-4 text-yellow-400 dark:text-yellow-400"
+                  className="h-4 w-4 text-neutral-400 dark:text-neutral-400"
                 />
               </span>
             )}
@@ -243,7 +243,7 @@ export default function Sidebar() {
               {user?.username || "—"}
             </span>
             {user?.role === "demo" ? (
-              <span className="mt-0.5 inline-block rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+              <span className="mt-0.5 inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300">
                 Demo Mode
               </span>
             ) : user?.role ? (

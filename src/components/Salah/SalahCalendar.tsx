@@ -34,13 +34,13 @@ const CATEGORY_LABEL: Record<DayCategory, string> = {
 const miniCellClass = (category: DayCategory): string => {
   switch (category) {
     case "complete":
-      return "bg-emerald-500 font-bold text-white hover:bg-emerald-600";
+      return "bg-neutral-900 font-bold text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-300";
     case "partial":
-      return "bg-emerald-200 font-semibold text-emerald-900 hover:bg-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-200 dark:hover:bg-emerald-900";
+      return "bg-neutral-200 font-semibold text-neutral-900 hover:bg-neutral-300 dark:bg-neutral-900/60 dark:text-neutral-200 dark:hover:bg-neutral-900";
     case "missed":
-      return "bg-red-500 font-bold text-white hover:bg-red-600";
+      return "bg-neutral-500 font-bold text-white hover:bg-neutral-600";
     case "mixed":
-      return "bg-gradient-to-br from-emerald-400 to-red-400 font-bold text-white hover:opacity-90";
+      return "bg-gradient-to-br from-neutral-200 to-neutral-500 font-bold text-neutral-950 hover:opacity-90";
     default:
       return "text-gray-500 hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-400";
   }
@@ -50,13 +50,13 @@ const miniCellClass = (category: DayCategory): string => {
 const detailCellClass = (category: DayCategory): string => {
   switch (category) {
     case "complete":
-      return "border-emerald-300 bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-950/40";
+      return "border-neutral-300 bg-neutral-50 dark:border-neutral-500/40 dark:bg-neutral-950/40";
     case "partial":
-      return "border-emerald-200 bg-emerald-50/50 dark:border-emerald-800/60 dark:bg-emerald-950/20";
+      return "border-neutral-200 bg-neutral-50/50 dark:border-neutral-800/60 dark:bg-neutral-950/20";
     case "missed":
-      return "border-red-300 bg-red-50 dark:border-red-500/40 dark:bg-red-950/30";
+      return "border-neutral-300 bg-neutral-50 dark:border-neutral-500/40 dark:bg-neutral-950/30";
     case "mixed":
-      return "border-orange-300 bg-gradient-to-br from-emerald-50 to-red-50 dark:border-orange-500/40 dark:from-emerald-950/30 dark:to-red-950/30";
+      return "border-neutral-300 bg-gradient-to-br from-neutral-100 to-neutral-300 dark:border-neutral-500/40 dark:from-neutral-800/60 dark:to-neutral-950/60";
     default:
       return "border-gray-100 dark:border-gray-800";
   }
@@ -64,9 +64,9 @@ const detailCellClass = (category: DayCategory): string => {
 
 const dotClass = (status: PrayerStatus) =>
   status === "prayed"
-    ? "bg-emerald-500"
+    ? "bg-neutral-500"
     : status === "missed"
-      ? "bg-red-500"
+      ? "bg-neutral-500"
       : "bg-gray-300 dark:bg-gray-600";
 
 interface MonthGridProps {
@@ -205,10 +205,10 @@ const StatChip: React.FC<{
 
 const Legend: React.FC = () => {
   const items: { swatch: string; label: string }[] = [
-    { swatch: "bg-emerald-500", label: "All 5 prayed" },
-    { swatch: "bg-emerald-200 dark:bg-emerald-900/60", label: "Partially prayed" },
-    { swatch: "bg-red-500", label: "Missed prayer(s)" },
-    { swatch: "bg-gradient-to-br from-emerald-400 to-red-400", label: "Prayed + missed" },
+    { swatch: "bg-neutral-500", label: "All 5 prayed" },
+    { swatch: "bg-neutral-200 dark:bg-neutral-900/60", label: "Partially prayed" },
+    { swatch: "bg-neutral-500", label: "Missed prayer(s)" },
+    { swatch: "bg-gradient-to-br from-neutral-200 to-neutral-500", label: "Prayed + missed" },
     { swatch: "bg-gray-200 dark:bg-gray-700", label: "No record" },
   ];
   return (
@@ -317,9 +317,9 @@ const SalahCalendar: React.FC<SalahCalendarProps> = ({
 
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           <StatChip icon="mdi:calendar-check-outline" label="Recorded days" value={String(stats.recordedDays)} />
-          <StatChip icon="mdi:check-circle-outline" label="Completed days" value={String(stats.fullyCompletedDays)} accent="text-emerald-500" />
-          <StatChip icon="mdi:close-circle-outline" label="Days with missed" value={String(stats.daysWithMissed)} accent="text-red-500" />
-          <StatChip icon="mdi:counter" label="Prayers performed" value={String(stats.totalPrayed)} accent="text-emerald-500" />
+          <StatChip icon="mdi:check-circle-outline" label="Completed days" value={String(stats.fullyCompletedDays)} accent="text-neutral-500" />
+          <StatChip icon="mdi:close-circle-outline" label="Days with missed" value={String(stats.daysWithMissed)} accent="text-neutral-500" />
+          <StatChip icon="mdi:counter" label="Prayers performed" value={String(stats.totalPrayed)} accent="text-neutral-500" />
           <StatChip icon="mdi:chart-donut" label="Completion" value={`${stats.completionPct}%`} />
         </div>
 
@@ -335,8 +335,8 @@ const SalahCalendar: React.FC<SalahCalendarProps> = ({
           />
           <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500">
             Tap a date to open its five prayers. Dots:{" "}
-            <span className="text-emerald-500">●</span> prayed{" "}
-            <span className="text-red-500">●</span> missed{" "}
+            <span className="text-neutral-500">●</span> prayed{" "}
+            <span className="text-neutral-500">●</span> missed{" "}
             <span className="text-gray-300 dark:text-gray-600">●</span> not
             marked (Fajr → Isha, left to right).
           </p>
@@ -397,9 +397,9 @@ const SalahCalendar: React.FC<SalahCalendarProps> = ({
 
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         <StatChip icon="mdi:calendar-check-outline" label="Recorded days" value={String(yearStats.recordedDays)} />
-        <StatChip icon="mdi:check-circle-outline" label="Fully completed" value={String(yearStats.fullyCompletedDays)} accent="text-emerald-500" />
-        <StatChip icon="mdi:close-circle-outline" label="Days with missed" value={String(yearStats.daysWithMissed)} accent="text-red-500" />
-        <StatChip icon="mdi:counter" label="Prayers performed" value={String(yearStats.totalPrayed)} accent="text-emerald-500" />
+        <StatChip icon="mdi:check-circle-outline" label="Fully completed" value={String(yearStats.fullyCompletedDays)} accent="text-neutral-500" />
+        <StatChip icon="mdi:close-circle-outline" label="Days with missed" value={String(yearStats.daysWithMissed)} accent="text-neutral-500" />
+        <StatChip icon="mdi:counter" label="Prayers performed" value={String(yearStats.totalPrayed)} accent="text-neutral-500" />
         <StatChip icon="mdi:chart-donut" label="Completion" value={`${yearStats.completionPct}%`} />
       </div>
 
@@ -414,7 +414,7 @@ const SalahCalendar: React.FC<SalahCalendarProps> = ({
         </p>
       ) : isError ? (
         <div className="ds-card mt-4 p-8 text-center">
-          <Icon icon="mdi:alert-circle-outline" className="mx-auto mb-2 text-3xl text-red-400" />
+          <Icon icon="mdi:alert-circle-outline" className="mx-auto mb-2 text-3xl text-neutral-400" />
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {(error as Error)?.message || "Failed to load this year."}
           </p>

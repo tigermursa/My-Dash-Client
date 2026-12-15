@@ -21,13 +21,13 @@ interface JobInfoCardProps {
 export const getStatusColor = (status: ApplicationStatus) => {
   switch (status) {
     case "rejected":
-      return "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200";
+      return "bg-neutral-100 text-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-200";
     case "interview":
-      return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200";
+      return "bg-neutral-100 text-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-200";
     case "offer":
-      return "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200";
+      return "bg-neutral-100 text-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-200";
     case "no_response":
-      return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200";
+      return "bg-neutral-100 text-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-200";
     default:
       return "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200";
   }
@@ -57,7 +57,7 @@ const JobInfoCard: React.FC<JobInfoCardProps> = ({
       <Icon
         key={i}
         icon={i < (level ?? 0) ? "mdi:star" : "mdi:star-outline"}
-        className={`text-base ${i < (level ?? 0) ? "text-yellow-400" : "text-gray-300 dark:text-gray-600"}`}
+        className={`text-base ${i < (level ?? 0) ? "text-neutral-400" : "text-gray-300 dark:text-gray-600"}`}
       />
     ));
 
@@ -91,7 +91,7 @@ const JobInfoCard: React.FC<JobInfoCardProps> = ({
           <button
             onClick={() => job._id && onDelete(job._id)}
             aria-label={`Delete ${job?.company} application`}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/20 transition-colors"
           >
             <Icon icon="mdi:trash" className="text-lg" />
           </button>

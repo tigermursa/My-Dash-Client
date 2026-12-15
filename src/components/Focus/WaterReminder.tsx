@@ -90,7 +90,7 @@ const WaterReminder: React.FC = () => {
     <section className="ds-card p-5 sm:p-6 flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-500">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-500/15 text-neutral-500">
             <Icon icon="mdi:water-outline" className="text-2xl" />
           </span>
           <div>

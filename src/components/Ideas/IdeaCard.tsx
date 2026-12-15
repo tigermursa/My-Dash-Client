@@ -77,7 +77,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({
             onClick={onToggleArchive}
             aria-label={idea.archived ? `Restore "${idea.title}"` : `Archive "${idea.title}"`}
             title={idea.archived ? "Restore to notebook" : "Archive"}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/20 transition-colors"
           >
             <Icon
               icon={idea.archived ? "mdi:archive-arrow-up-outline" : "mdi:archive-outline"}
@@ -88,7 +88,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({
             onClick={onDelete}
             aria-label={`Delete "${idea.title}"`}
             title="Delete"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/20 transition-colors"
           >
             <Icon icon="mdi:trash-can-outline" className="text-lg" />
           </button>

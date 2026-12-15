@@ -343,7 +343,7 @@ const TxForm: React.FC<{ account: BankAccount; kind: "deposit" | "withdrawal" }>
         } inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${
           isDeposit
             ? ""
-            : "border border-red-300 text-red-600 hover:border-red-400 dark:border-red-500/40 dark:text-red-400"
+            : "border border-neutral-300 text-neutral-600 hover:border-neutral-400 dark:border-neutral-500/40 dark:text-neutral-400"
         }`}
       >
         <Icon
@@ -495,7 +495,7 @@ const AccountDetail: React.FC<{
           <button
             type="button"
             onClick={() => setConfirmDelete((v) => !v)}
-            className="ds-btn-ghost text-sm text-red-500 hover:text-red-600"
+            className="ds-btn-ghost text-sm text-neutral-500 hover:text-neutral-600"
           >
             <Icon icon="mdi:trash-can-outline" /> Delete
           </button>
@@ -506,7 +506,7 @@ const AccountDetail: React.FC<{
       </div>
 
       {confirmDelete && (
-        <div className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/40 dark:bg-red-950/30 dark:text-red-300">
+        <div className="rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm text-neutral-700 dark:border-neutral-500/40 dark:bg-neutral-950/30 dark:text-neutral-300">
           Delete this account permanently? Accounts with transaction history
           cannot be deleted (archive instead). This cannot be undone.
           <div className="mt-2 flex gap-2">
@@ -514,7 +514,7 @@ const AccountDetail: React.FC<{
               type="button"
               disabled={deleteMutation.isPending}
               onClick={() => void handleDelete()}
-              className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-lg bg-neutral-500 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
             >
               Yes, delete
             </button>
@@ -541,8 +541,8 @@ const AccountDetail: React.FC<{
                 className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${
                   tab === k
                     ? k === "deposit"
-                      ? "bg-emerald-500 text-white shadow-sm"
-                      : "bg-red-500 text-white shadow-sm"
+                      ? "bg-neutral-500 text-white shadow-sm"
+                      : "bg-neutral-500 text-white shadow-sm"
                     : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                 }`}
               >
@@ -659,9 +659,9 @@ const AccountDetail: React.FC<{
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ${
                     t.type === "deposit"
-                      ? "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400"
+                      ? "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
                       : t.type === "withdrawal"
-                        ? "bg-red-500/10 text-red-600 ring-red-500/25 dark:text-red-400"
+                        ? "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
                         : "bg-slate-500/10 text-slate-600 ring-slate-500/25 dark:text-slate-300"
                   }`}
                 >
@@ -690,9 +690,9 @@ const AccountDetail: React.FC<{
                   <p
                     className={`text-sm font-bold tabular-nums ${
                       t.amountMinor > 0
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-neutral-600 dark:text-neutral-400"
                         : t.amountMinor < 0
-                          ? "text-red-600 dark:text-red-400"
+                          ? "text-neutral-600 dark:text-neutral-400"
                           : "text-gray-500"
                     }`}
                   >
@@ -799,7 +799,7 @@ const BankPage: React.FC = () => {
       <div className="h-full overflow-y-auto p-4 md:p-8">
         <div className="mx-auto max-w-3xl">
           <div className="ds-card p-8 text-center">
-            <Icon icon="mdi:bank-off" className="mx-auto text-4xl text-amber-500" />
+            <Icon icon="mdi:bank-off" className="mx-auto text-4xl text-neutral-500" />
             <h1 className="mt-3 text-lg font-bold text-gray-900 dark:text-white">
               Bank is not available in Demo Mode
             </h1>
@@ -882,7 +882,7 @@ const BankPage: React.FC = () => {
           </p>
         ) : isError ? (
           <div className="ds-card p-8 text-center">
-            <p className="text-sm text-red-500">Could not load your bank accounts.</p>
+            <p className="text-sm text-neutral-500">Could not load your bank accounts.</p>
             <button
               type="button"
               onClick={() => void refetch()}

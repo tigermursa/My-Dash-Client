@@ -90,7 +90,7 @@ export default function AdminDashboard() {
   if (isError) {
     return (
       <div className="p-8 text-center">
-        <p className="text-red-500 font-medium mb-3">
+        <p className="text-neutral-500 font-medium mb-3">
           {error instanceof Error ? error.message : "Failed to load users"}
         </p>
         <button
@@ -134,21 +134,21 @@ export default function AdminDashboard() {
             label: "Pending Requests",
             value: counts.pending,
             icon: "mdi:clock-outline",
-            color: "text-amber-500 bg-amber-500/10",
+            color: "text-neutral-500 bg-neutral-500/10",
             tab: "pending" as UserStatus,
           },
           {
             label: "Approved Users",
             value: counts.approved,
             icon: "mdi:check-circle-outline",
-            color: "text-emerald-500 bg-emerald-500/10",
+            color: "text-neutral-500 bg-neutral-500/10",
             tab: "approved" as UserStatus,
           },
           {
             label: "Rejected Users",
             value: counts.rejected,
             icon: "mdi:close-circle-outline",
-            color: "text-red-500 bg-red-500/10",
+            color: "text-neutral-500 bg-neutral-500/10",
             tab: "rejected" as UserStatus,
           },
         ].map((stat) => (
@@ -267,10 +267,10 @@ export default function AdminDashboard() {
                   <span
                     className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${
                       u.status === "approved"
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                        ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300"
                         : u.status === "rejected"
-                        ? "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
-                        : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                        ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300"
+                        : "bg-neutral-100 text-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300"
                     }`}
                   >
                     {u.status || "approved"}
@@ -285,7 +285,7 @@ export default function AdminDashboard() {
                           onClick={() =>
                             setConfirmAction({ type: "approve", user: u })
                           }
-                          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-xl bg-neutral-600 hover:bg-neutral-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
                         >
                           Approve
                         </button>
@@ -297,7 +297,7 @@ export default function AdminDashboard() {
                           onClick={() =>
                             setConfirmAction({ type: "reject", user: u })
                           }
-                          className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-xl bg-neutral-600 hover:bg-neutral-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
                         >
                           Reject
                         </button>
@@ -346,8 +346,8 @@ export default function AdminDashboard() {
                 onClick={handleConfirm}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold text-white transition-colors disabled:opacity-50 ${
                   confirmAction.type === "approve"
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : "bg-red-600 hover:bg-red-700"
+                    ? "bg-neutral-600 hover:bg-neutral-700"
+                    : "bg-neutral-600 hover:bg-neutral-700"
                 }`}
               >
                 {isMutating

@@ -223,7 +223,7 @@ const BookList = () => {
                 <motion.button
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
-                  className="flex items-center gap-2 text-red-400 hover:text-red-300 justify-self-end"
+                  className="flex items-center gap-2 text-neutral-400 hover:text-neutral-300 justify-self-end"
                   onClick={() => deleteBook(book.id)}
                 >
                   <Icon icon="mdi:trash-can-outline" />

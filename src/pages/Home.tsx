@@ -14,6 +14,7 @@ import {
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import useAuth from "../hooks/useAuth";
+import { useTheme } from "../contexts/ThemeContext";
 import useNavFeature from "../hooks/useNavFeature";
 import { taskAPI } from "../lib/planApi";
 import {
@@ -40,28 +41,28 @@ const PERIOD_META: PeriodMeta[] = [
     label: "Today",
     route: "/todo",
     icon: "mdi:calendar-today",
-    barColor: "bg-sky-500",
+    barColor: "bg-neutral-500",
   },
   {
     key: "week",
     label: "This Week",
     route: "/week",
     icon: "mdi:calendar-week",
-    barColor: "bg-indigo-500",
+    barColor: "bg-neutral-500",
   },
   {
     key: "month",
     label: "This Month",
     route: "/month",
     icon: "mdi:calendar-month",
-    barColor: "bg-emerald-500",
+    barColor: "bg-neutral-500",
   },
   {
     key: "year",
     label: "This Year",
     route: "/year",
     icon: "mdi:calendar-star",
-    barColor: "bg-violet-500",
+    barColor: "bg-neutral-500",
   },
 ];
 
@@ -89,6 +90,7 @@ const formatShortDate = (timestamp: number): string => {
 };
 
 const Home: React.FC = () => {
+  const { theme } = useTheme();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -373,7 +375,7 @@ const Home: React.FC = () => {
   if (isError) {
     return (
       <div className="p-6 max-w-4xl mx-auto mt-16 lg:mt-4">
-        <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 p-6 text-center text-sm text-rose-700 dark:text-rose-300">
+        <div className="rounded-xl border border-neutral-200 dark:border-neutral-900/50 bg-neutral-50 dark:bg-neutral-950/30 p-6 text-center text-sm text-neutral-700 dark:text-neutral-300">
           Unable to load dashboard data. Please refresh the page.
         </div>
       </div>
@@ -510,12 +512,12 @@ const Home: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 px-3.5 py-2.5 shadow-sm">
-                  <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400">
+                <div className="rounded-2xl bg-neutral-50/70 dark:bg-neutral-950/30 border border-neutral-100 dark:border-neutral-900/40 px-3.5 py-2.5 shadow-sm">
+                  <div className="flex items-center justify-between text-xs text-neutral-700 dark:text-neutral-400">
                     <span>Completed</span>
                     <Icon icon="mdi:check-circle-outline" width={15} />
                   </div>
-                  <p className="text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-300 mt-1">
+                  <p className="text-xl font-semibold tabular-nums text-neutral-700 dark:text-neutral-300 mt-1">
                     {overall.completed}
                   </p>
                 </div>
@@ -530,12 +532,12 @@ const Home: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40 px-3.5 py-2.5 shadow-sm">
-                  <div className="flex items-center justify-between text-xs text-amber-700 dark:text-amber-400">
+                <div className="rounded-2xl bg-neutral-50/70 dark:bg-neutral-950/30 border border-neutral-100 dark:border-neutral-900/40 px-3.5 py-2.5 shadow-sm">
+                  <div className="flex items-center justify-between text-xs text-neutral-700 dark:text-neutral-400">
                     <span>Important</span>
                     <Icon icon="mdi:star-outline" width={15} />
                   </div>
-                  <p className="text-xl font-semibold tabular-nums text-amber-700 dark:text-amber-300 mt-1">
+                  <p className="text-xl font-semibold tabular-nums text-neutral-700 dark:text-neutral-300 mt-1">
                     {overall.important}
                   </p>
                 </div>
@@ -624,7 +626,7 @@ const Home: React.FC = () => {
                       <span className="text-slate-400 dark:text-gray-500 block">
                         Done
                       </span>
-                      <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <span className="font-semibold tabular-nums text-neutral-600 dark:text-neutral-400">
                         {period.completed}
                       </span>
                     </div>
@@ -644,9 +646,9 @@ const Home: React.FC = () => {
                         period.total === 0
                           ? "text-slate-400 dark:text-gray-500"
                           : period.pending === 0
-                          ? "text-emerald-600 dark:text-emerald-400 font-medium"
+                          ? "text-neutral-600 dark:text-neutral-400 font-medium"
                           : needsAttention
-                          ? "text-amber-600 dark:text-amber-400 font-medium"
+                          ? "text-neutral-600 dark:text-neutral-400 font-medium"
                           : "text-slate-500 dark:text-gray-400"
                       }
                     >
@@ -731,7 +733,7 @@ const Home: React.FC = () => {
                   <Icon
                     icon="mdi:check-all"
                     width={28}
-                    className="mx-auto text-emerald-500 mb-2"
+                    className="mx-auto text-neutral-500 mb-2"
                   />
                   <p className="text-sm font-medium text-slate-700 dark:text-gray-200">
                     No pending tasks for today
@@ -749,7 +751,7 @@ const Home: React.FC = () => {
                         key={task.id}
                         className={`rounded-xl border p-3 transition-colors ${
                           task.important
-                            ? "border-amber-200 dark:border-amber-700/60 bg-amber-50/30 dark:bg-amber-950/10"
+                            ? "border-neutral-200 dark:border-neutral-700/60 bg-neutral-50/30 dark:bg-neutral-950/10"
                             : "border-slate-200 dark:border-gray-700/70 bg-slate-50/50 dark:bg-gray-900/40"
                         }`}
                       >
@@ -802,7 +804,7 @@ const Home: React.FC = () => {
                                 toggleCompleteMutation.mutate(task.id)
                               }
                               aria-label="Mark task complete"
-                              className="mt-0.5 w-5 h-5 rounded-md border border-slate-300 dark:border-gray-500 hover:border-emerald-500 flex items-center justify-center shrink-0 transition-colors"
+                              className="mt-0.5 w-5 h-5 rounded-md border border-slate-300 dark:border-gray-500 hover:border-neutral-500 flex items-center justify-center shrink-0 transition-colors"
                             />
                             <button
                               type="button"
@@ -822,7 +824,7 @@ const Home: React.FC = () => {
                               <Icon
                                 icon="mdi:star"
                                 width={16}
-                                className="text-amber-500 shrink-0 mt-0.5"
+                                className="text-neutral-500 shrink-0 mt-0.5"
                               />
                             )}
                           </div>
@@ -875,8 +877,8 @@ const Home: React.FC = () => {
                             }
                             className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
                               task.isCompleted
-                                ? "bg-emerald-500 border-emerald-500 text-white"
-                                : "border-slate-300 dark:border-gray-500 hover:border-emerald-500"
+                                ? "bg-neutral-500 border-neutral-500 text-white"
+                                : "border-slate-300 dark:border-gray-500 hover:border-neutral-500"
                             }`}
                           >
                             {task.isCompleted && (
@@ -1021,9 +1023,9 @@ const Home: React.FC = () => {
                         key={i}
                         className={`h-2.5 w-2.5 rounded-full ${
                           s === "prayed"
-                            ? "bg-emerald-500"
+                            ? "bg-neutral-500"
                             : s === "missed"
-                              ? "bg-red-500"
+                              ? "bg-neutral-500"
                               : "bg-slate-300 dark:bg-gray-600"
                         }`}
                       />
@@ -1150,7 +1152,7 @@ const Home: React.FC = () => {
                     />
                     <Bar
                       dataKey="Completed"
-                      fill="#10b981"
+                      fill={theme === "dark" ? "#fafafa" : "#171717"}
                       radius={[4, 4, 0, 0]}
                       barSize={16}
                     />

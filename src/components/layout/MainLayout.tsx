@@ -31,7 +31,7 @@ export default function MainLayout({
           {user?.isDemo && (
             <div
               role="note"
-              className="mx-4 mt-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 lg:mx-0 lg:mt-0 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+              className="mx-4 mt-4 flex items-start gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-800 lg:mx-0 lg:mt-0 dark:border-neutral-900/60 dark:bg-neutral-950/40 dark:text-neutral-200"
             >
               <span aria-hidden>🎭</span>
               <p>

@@ -182,7 +182,7 @@ const IdeaForm: React.FC<IdeaFormProps> = ({
           </h2>
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline-flex text-xs text-gray-400 items-center gap-1">
-              <Icon icon="mdi:cloud-check-outline" className="text-emerald-500" />
+              <Icon icon="mdi:cloud-check-outline" className="text-neutral-500" />
               {draftSavedAt
                 ? `Draft saved ${new Date(draftSavedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
                 : "Draft autosaves locally"}
@@ -198,14 +198,14 @@ const IdeaForm: React.FC<IdeaFormProps> = ({
         </div>
 
         {draftRestored && (
-          <p className="mx-5 sm:mx-6 mt-3 text-xs px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
+          <p className="mx-5 sm:mx-6 mt-3 text-xs px-3 py-2 rounded-lg bg-neutral-50 dark:bg-neutral-900/20 text-neutral-600 dark:text-neutral-300 flex items-center gap-1.5">
             <Icon icon="mdi:history" />
             Restored your unsaved draft from this device.
           </p>
         )}
 
         {showDiscard && (
-          <div className="mx-5 sm:mx-6 mt-3 px-3 py-2.5 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 text-sm">
+          <div className="mx-5 sm:mx-6 mt-3 px-3 py-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-900/20 text-neutral-600 dark:text-neutral-300 text-sm">
             <p className="font-medium">You have unsaved changes.</p>
             <div className="flex flex-wrap gap-2 mt-2">
               <button
@@ -217,13 +217,13 @@ const IdeaForm: React.FC<IdeaFormProps> = ({
               </button>
               <button
                 onClick={discardAndClose}
-                className="px-3 py-1.5 rounded-lg bg-red-500 text-white text-xs font-semibold"
+                className="px-3 py-1.5 rounded-lg bg-neutral-500 text-white text-xs font-semibold"
               >
                 Discard changes
               </button>
               <button
                 onClick={() => setShowDiscard(false)}
-                className="px-3 py-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-xs font-medium"
+                className="px-3 py-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900/30 text-xs font-medium"
               >
                 Keep editing
               </button>
@@ -245,12 +245,12 @@ const IdeaForm: React.FC<IdeaFormProps> = ({
               maxLength={200}
               className={`w-full px-4 py-3 text-lg font-semibold rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white border focus:outline-none ${
                 titleError
-                  ? "border-red-400"
+                  ? "border-neutral-400"
                   : "border-gray-200 dark:border-gray-600 focus:border-primary_one"
               }`}
             />
             {titleError && (
-              <p className="text-red-500 text-xs mt-1">{titleError}</p>
+              <p className="text-neutral-500 text-xs mt-1">{titleError}</p>
             )}
           </div>
 

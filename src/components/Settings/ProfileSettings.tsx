@@ -232,12 +232,12 @@ const ProfileSettings: React.FC = () => {
         </div>
 
         {fileError && (
-          <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:bg-red-900/20 dark:text-red-300">
+          <p className="mt-3 rounded-xl bg-neutral-50 px-3 py-2 text-xs font-medium text-neutral-600 dark:bg-neutral-900/20 dark:text-neutral-300">
             {fileError}
           </p>
         )}
         {file && !fileError && (
-          <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400">
             <Icon icon="mdi:check-circle-outline" /> New photo previewed —
             press Save Profile to apply.
           </p>
@@ -396,7 +396,7 @@ const ProfileSettings: React.FC = () => {
         </label>
 
         {passwordError && (
-          <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:bg-red-900/20 dark:text-red-300">
+          <p className="mt-3 rounded-xl bg-neutral-50 px-3 py-2 text-xs font-medium text-neutral-600 dark:bg-neutral-900/20 dark:text-neutral-300">
             {passwordError}
           </p>
         )}
