@@ -106,7 +106,7 @@ const SkillGoalCard: React.FC<SkillGoalCardProps> = ({
           className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ${
             isCompleted
               ? "bg-neutral-500 text-white"
-              : "bg-gradient-to-br from-primary_one to-primary_one text-white"
+              : "bg-gradient-to-br from-primary_one to-primary_one text-[color:var(--primary-contrast)]"
           }`}
           title={`Step ${index + 1} in your learning roadmap`}
         >

@@ -269,7 +269,7 @@ const JobForm: React.FC<JobFormProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-primary_one text-white rounded-lg hover:bg-primary_one transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-primary_one text-[color:var(--primary-contrast)] rounded-lg hover:bg-primary_one transition-colors flex items-center gap-2"
             >
               <Icon icon="mdi:check" className="text-lg" />
               {isEditing ? "Update Application" : "Create Application"}

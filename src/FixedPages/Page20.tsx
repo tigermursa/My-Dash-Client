@@ -541,8 +541,8 @@ const AccountDetail: React.FC<{
                 className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${
                   tab === k
                     ? k === "deposit"
-                      ? "bg-neutral-500 text-white shadow-sm"
-                      : "bg-neutral-500 text-white shadow-sm"
+                      ? "bg-emerald-500 text-white shadow-sm pd:bg-neutral-100 pd:text-neutral-950"
+                      : "bg-red-500 text-white shadow-sm pd:bg-neutral-600 pd:text-white"
                     : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                 }`}
               >
@@ -659,9 +659,9 @@ const AccountDetail: React.FC<{
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ${
                     t.type === "deposit"
-                      ? "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
+                      ? "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400 pd:bg-neutral-100/10 pd:text-neutral-100 pd:ring-neutral-500/25"
                       : t.type === "withdrawal"
-                        ? "bg-neutral-500/10 text-neutral-600 ring-neutral-500/25 dark:text-neutral-400"
+                        ? "bg-red-500/10 text-red-600 ring-red-500/25 dark:text-red-400 pd:bg-neutral-800/60 pd:text-neutral-300 pd:ring-neutral-600/40"
                         : "bg-slate-500/10 text-slate-600 ring-slate-500/25 dark:text-slate-300"
                   }`}
                 >
@@ -690,9 +690,9 @@ const AccountDetail: React.FC<{
                   <p
                     className={`text-sm font-bold tabular-nums ${
                       t.amountMinor > 0
-                        ? "text-neutral-600 dark:text-neutral-400"
+                        ? "text-emerald-600 dark:text-emerald-400 pd:text-neutral-100"
                         : t.amountMinor < 0
-                          ? "text-neutral-600 dark:text-neutral-400"
+                          ? "text-red-600 dark:text-red-400 pd:text-neutral-400"
                           : "text-gray-500"
                     }`}
                   >
@@ -709,7 +709,7 @@ const AccountDetail: React.FC<{
                         type="button"
                         disabled={correctionMutation.isPending}
                         onClick={() => void handleCorrect(t._id)}
-                        className="rounded-lg bg-primary_one px-2.5 py-1.5 font-semibold text-white disabled:opacity-50"
+                        className="rounded-lg bg-primary_one px-2.5 py-1.5 font-semibold text-[color:var(--primary-contrast)] disabled:opacity-50"
                       >
                         Confirm correction
                       </button>
@@ -846,7 +846,7 @@ const BankPage: React.FC = () => {
         {/* Total balance hero */}
         <div className="overflow-hidden rounded-3xl border border-primary_one/30 bg-gradient-to-br from-primary_one/15 via-white to-primary_one/5 p-5 shadow-sm dark:from-primary_one/20 dark:via-gray-900 dark:to-primary_one/10 sm:p-6">
           <div className="flex flex-wrap items-center gap-5">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary_one text-white shadow-sm">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary_one text-[color:var(--primary-contrast)] shadow-sm">
               <Icon icon="mdi:bank" className="text-3xl" />
             </span>
             <div className="min-w-0 flex-1">

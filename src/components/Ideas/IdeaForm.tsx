@@ -211,7 +211,7 @@ const IdeaForm: React.FC<IdeaFormProps> = ({
               <button
                 onClick={submit}
                 disabled={saving}
-                className="px-3 py-1.5 rounded-lg bg-primary_one text-white text-xs font-semibold disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-primary_one text-[color:var(--primary-contrast)] text-xs font-semibold disabled:opacity-50"
               >
                 Save idea
               </button>
@@ -318,7 +318,7 @@ const IdeaForm: React.FC<IdeaFormProps> = ({
             <button
               onClick={submit}
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-primary_one hover:opacity-90 text-white font-medium transition-opacity flex items-center gap-2 disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] font-medium transition-opacity flex items-center gap-2 disabled:opacity-50"
             >
               {saving ? (
                 <Icon icon="mdi:loading" className="animate-spin" />

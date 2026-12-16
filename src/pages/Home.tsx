@@ -783,7 +783,7 @@ const Home: React.FC = () => {
                                   updateTaskMutation.isPending ||
                                   !editTitle.trim()
                                 }
-                                className="px-3 py-1 text-xs font-medium rounded-md bg-primary_one text-white hover:opacity-90 disabled:opacity-50"
+                                className="px-3 py-1 text-xs font-medium rounded-md bg-primary_one text-[color:var(--primary-contrast)] hover:opacity-90 disabled:opacity-50"
                               >
                                 Save
                               </button>
@@ -989,7 +989,7 @@ const Home: React.FC = () => {
                     disabled={
                       createTaskMutation.isPending || !quickTitle.trim()
                     }
-                    className="px-4 py-2 text-sm font-medium rounded-lg bg-primary_one text-white hover:opacity-90 disabled:opacity-50 transition-opacity inline-flex items-center gap-1.5"
+                    className="px-4 py-2 text-sm font-medium rounded-lg bg-primary_one text-[color:var(--primary-contrast)] hover:opacity-90 disabled:opacity-50 transition-opacity inline-flex items-center gap-1.5"
                   >
                     <Icon icon="mdi:plus" width={16} />
                     <span>
@@ -1152,7 +1152,7 @@ const Home: React.FC = () => {
                     />
                     <Bar
                       dataKey="Completed"
-                      fill={theme === "dark" ? "#fafafa" : "#171717"}
+                      fill={theme === "pure-dark" ? "#fafafa" : "#10b981"}
                       radius={[4, 4, 0, 0]}
                       barSize={16}
                     />

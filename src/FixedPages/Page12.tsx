@@ -371,7 +371,7 @@ const Bookmarks = () => {
         <motion.button
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary_one text-white rounded-xl hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary_one text-[color:var(--primary-contrast)] rounded-xl hover:opacity-90 transition-opacity"
           onClick={() => openModal()}
         >
           <Icon icon="mdi:plus" className="text-xl" />
@@ -443,7 +443,7 @@ const Bookmarks = () => {
                 />
                 <button
                   onClick={handleAddCategory}
-                  className="px-3 py-2 rounded-xl bg-primary_one text-white text-sm font-medium hover:opacity-90"
+                  className="px-3 py-2 rounded-xl bg-primary_one text-[color:var(--primary-contrast)] text-sm font-medium hover:opacity-90"
                 >
                   Add
                 </button>
@@ -541,7 +541,7 @@ const Bookmarks = () => {
                 <button
                   onClick={handleRenameCategory}
                   disabled={busy}
-                  className="px-3 py-2 rounded-xl bg-primary_one text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
+                  className="px-3 py-2 rounded-xl bg-primary_one text-[color:var(--primary-contrast)] text-sm font-medium hover:opacity-90 disabled:opacity-50"
                 >
                   Rename
                 </button>

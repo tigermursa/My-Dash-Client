@@ -258,7 +258,7 @@ const Projects: React.FC = () => {
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => openModal()}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary_one text-white rounded-xl hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary_one text-[color:var(--primary-contrast)] rounded-xl hover:opacity-90 transition-opacity"
         >
           <Icon icon="mdi:plus" className="text-xl" />
           Add Project
@@ -327,7 +327,7 @@ const Projects: React.FC = () => {
                   onClick={() => setStatusFilter(s.value)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                     statusFilter === s.value
-                      ? "bg-primary_one text-white shadow"
+                      ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                       : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                   }`}
                 >
@@ -378,7 +378,7 @@ const Projects: React.FC = () => {
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
                   title="Grid view"
-                  className={`px-3 py-2.5 transition-colors ${viewMode === "grid" ? "bg-primary_one text-white" : "text-gray-500 dark:text-gray-300"}`}
+                  className={`px-3 py-2.5 transition-colors ${viewMode === "grid" ? "bg-primary_one text-[color:var(--primary-contrast)]" : "text-gray-500 dark:text-gray-300"}`}
                 >
                   <Icon icon="mdi:view-grid-outline" className="text-lg" />
                 </button>
@@ -386,7 +386,7 @@ const Projects: React.FC = () => {
                   onClick={() => setViewMode("list")}
                   aria-label="List view"
                   title="List view"
-                  className={`px-3 py-2.5 transition-colors ${viewMode === "list" ? "bg-primary_one text-white" : "text-gray-500 dark:text-gray-300"}`}
+                  className={`px-3 py-2.5 transition-colors ${viewMode === "list" ? "bg-primary_one text-[color:var(--primary-contrast)]" : "text-gray-500 dark:text-gray-300"}`}
                 >
                   <Icon icon="mdi:format-list-bulleted" className="text-lg" />
                 </button>
@@ -538,7 +538,7 @@ const Projects: React.FC = () => {
                     openModal(viewingProject);
                     setViewingProject(null);
                   }}
-                  className="px-4 py-2 rounded-xl bg-primary_one hover:opacity-90 text-white font-medium transition-opacity flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] font-medium transition-opacity flex items-center gap-1.5"
                 >
                   <Icon icon="mdi:pencil" /> Edit
                 </button>

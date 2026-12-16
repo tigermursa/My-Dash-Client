@@ -34,6 +34,7 @@ const MyDuty = lazy(() => import("../FixedPages/Page18"));
 const ScreenTime = lazy(() => import("../FixedPages/Page19"));
 const Bank = lazy(() => import("../FixedPages/Page20"));
 const WeeklyReview = lazy(() => import("../FixedPages/Page21"));
+const Portfolio = lazy(() => import("../FixedPages/Page22"));
 
 /** Legacy `/page-N` → meaningful URL redirect, preserving query/hash. */
 const LegacyRedirect: React.FC<{ to: string }> = ({ to }) => {
@@ -90,6 +91,14 @@ const router = createBrowserRouter([
       {
         path: "/weekly-review",
         element: <WeeklyReview />,
+      },
+      {
+        path: "/portfolio",
+        element: (
+          <AdminRoute>
+            <Portfolio />
+          </AdminRoute>
+        ),
       },
       {
         path: "/settings",

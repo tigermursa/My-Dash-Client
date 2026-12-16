@@ -107,3 +107,60 @@
     padding: 0.4em 0.15em;
   }
 }
+
+/* ============================================================
+   PURE DARK calendar (added 2026-12-16): strictly monochrome,
+   layered charcoal surfaces, guaranteed-readable white/gray text.
+   Fixes the white-on-white today circle (primary is white here).
+   ============================================================ */
+.pure-dark .custom-calendar {
+  color: #fafafa;
+}
+.pure-dark .custom-calendar .react-calendar__navigation button {
+  color: #fafafa;
+}
+.pure-dark .custom-calendar .react-calendar__navigation button:enabled:hover,
+.pure-dark .custom-calendar .react-calendar__navigation button:enabled:focus {
+  background-color: #171717;
+}
+.pure-dark .custom-calendar .react-calendar__navigation select {
+  background-color: #0a0a0a;
+  color: #fafafa;
+  border: 1px solid #303030;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+.pure-dark .custom-calendar .react-calendar__month-view__weekdays {
+  color: #a3a3a3;
+}
+.pure-dark .calendar-day {
+  color: #e5e5e5;
+}
+.pure-dark .red-day {
+  color: #d0d0d0 !important;
+  font-weight: 700;
+}
+.pure-dark .custom-calendar .react-calendar__tile {
+  color: #e5e5e5;
+}
+.pure-dark .custom-calendar .react-calendar__tile:enabled:hover,
+.pure-dark .custom-calendar .react-calendar__tile:enabled:focus {
+  background: #171717;
+}
+.pure-dark .custom-calendar .react-calendar__tile--active:not(.today-circle) {
+  background: #262626 !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+.pure-dark .custom-calendar .react-calendar__tile:disabled {
+  background: transparent;
+  color: #525252;
+}
+.pure-dark .today-circle {
+  background-color: #fafafa !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+.pure-dark .custom-calendar .react-calendar__month-view__days__day--weekend {
+  color: #e5e5e5;
+}

@@ -34,7 +34,7 @@ const ThemedToastContainer: React.FC = () => {
       pauseOnFocusLoss
       draggable
       pauseOnHover
-      theme={theme}
+      theme={theme === "light" ? "light" : "dark"}
     />
   );
 };

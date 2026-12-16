@@ -309,7 +309,7 @@ const BookmarksForm: React.FC<BookmarksFormProps> = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 bg-primary_one text-white rounded-xl hover:opacity-90 transition-opacity flex items-center gap-2"
+              className="px-6 py-2.5 bg-primary_one text-[color:var(--primary-contrast)] rounded-xl hover:opacity-90 transition-opacity flex items-center gap-2"
             >
               <Icon icon="mdi:check" className="text-lg" />
               {initialValues._id ? "Update" : "Add Bookmark"}

@@ -215,7 +215,7 @@ const ExperienceForm: React.FC<ExperienceFormProps> = ({
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           type="submit"
-          className="rounded-xl bg-primary_one px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md"
+          className="rounded-xl bg-primary_one px-5 py-2.5 text-sm font-semibold text-[color:var(--primary-contrast)] shadow-sm transition-shadow hover:shadow-md"
         >
           Save Experience
         </motion.button>

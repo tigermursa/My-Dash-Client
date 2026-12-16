@@ -12,8 +12,48 @@ import { NavItem } from "../types/NavTypes";
 import useAuth from "../hooks/useAuth";
 import NavItemsUpdateModal from "../components/modals/NavItemsUpdateModal";
 import ProfileSettings from "../components/Settings/ProfileSettings";
+import ColorPicker from "../components/Ui/ColorPicker/ColorPicker";
+import { useTheme, type Theme } from "../contexts/ThemeContext";
 import NotificationSettingsCard from "../components/Settings/NotificationSettingsCard";
 import FontSettingsCard from "../components/Settings/FontSettingsCard";
+
+/** Light / Dark / Pure Dark mode selector (color presets above still apply to Light & Dark). */
+const ThemeModeSelector: React.FC = () => {
+  const { theme, setThemeMode } = useTheme();
+  const modes: Array<{ id: Theme; label: string; icon: string; hint: string }> = [
+    { id: "light", label: "Light", icon: "mdi:white-balance-sunny", hint: "Bright & clean" },
+    { id: "dark", label: "Dark", icon: "mdi:moon-waning-crescent", hint: "Deep navy charcoal" },
+    { id: "pure-dark", label: "Pure Dark", icon: "mdi:moon-full", hint: "True black, monochrome" },
+  ];
+  return (
+    <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Theme mode">
+      {modes.map((m) => {
+        const active = theme === m.id;
+        return (
+          <button
+            key={m.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => setThemeMode(m.id)}
+            className={`rounded-xl border p-3 text-left transition active:scale-[0.98] ${
+              active
+                ? "border-primary_one bg-primary_one/10 ring-1 ring-primary_one/40"
+                : "border-gray-200 hover:border-primary_one/40 dark:border-white/10"
+            }`}
+          >
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white">
+              <Icon icon={m.icon} className="text-primary_one" />
+              {m.label}
+              {active && <Icon icon="mdi:check-circle" className="ml-auto text-primary_one" />}
+            </span>
+            <span className="mt-0.5 block text-[11px] text-gray-400">{m.hint}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 const Settings = () => {
   const { user } = useAuth();
@@ -83,7 +123,10 @@ const Settings = () => {
             <ThemeToggle />
           </div>
         </div>
+        <ColorPicker />
       </div>
+
+      <ThemeModeSelector />
 
       <ProfileSettings />
 

@@ -448,6 +448,23 @@ const WeeklyReviewPage: React.FC = () => {
                 })
               )}
             </div>
+            {(data.review?.goalSnapshots ?? [])
+              .filter(
+                (g) =>
+                  !(data.goalCandidates ?? []).some((c) => c.id === g.taskId),
+              )
+              .map((g) => (
+                <p
+                  key={g.taskId}
+                  className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-500 dark:border-white/15 dark:text-gray-400"
+                >
+                  <Icon icon="mdi:check-circle-outline" className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{g.text}</span>
+                  <span className="shrink-0 text-[11px] font-semibold">
+                    {g.isCompleted ? "Completed · archived" : "Selected goal · archived"}
+                  </span>
+                </p>
+              ))}
             <div className="mt-3 flex gap-2">
               <input
                 value={newGoalText}

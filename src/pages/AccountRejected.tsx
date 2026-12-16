@@ -62,7 +62,7 @@ export default function AccountRejected() {
           <button
             type="button"
             onClick={() => navigate("/sign-in")}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary_one text-white text-sm font-semibold hover:bg-primary_one/90 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary_one text-[color:var(--primary-contrast)] text-sm font-semibold hover:bg-primary_one/90 transition-colors"
           >
             <Icon icon="mdi:login" className="text-lg" />
             Back to Login

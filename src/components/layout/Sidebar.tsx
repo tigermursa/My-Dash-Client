@@ -43,24 +43,28 @@ export default function Sidebar() {
     };
   }, [mobileOpen]);
 
+  // Refined active states: subtle primary tint (never a solid/glowing
+  // block — avoids harsh bright tiles, esp. in Pure Dark where the
+  // primary is soft white). Distinction comes from tint + weight +
+  // the left accent bar rendered alongside.
   const navLinkClass = (active: boolean) =>
-    `group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] leading-6 transition-all duration-200 ${
+    `group relative flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] leading-5 transition-all duration-200 ${
       active
-        ? "bg-gradient-to-r from-primary_one/20 via-primary_one/10 to-transparent font-semibold text-gray-900 shadow-sm dark:text-white"
-        : "font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white"
+        ? "bg-primary_one/10 font-semibold text-gray-900 dark:bg-white/10 dark:text-neutral-50"
+        : "font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-neutral-100"
     }`;
 
   const navIconTile = (active: boolean) =>
-    `flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+    `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
       active
-        ? "bg-primary_one text-white shadow-glow"
-        : "bg-gray-100 text-primary_one group-hover:bg-primary_one/15 dark:bg-white/5"
+        ? "bg-primary_one/15 text-primary_one dark:bg-white/10 dark:text-neutral-100"
+        : "bg-gray-100 text-gray-500 group-hover:bg-primary_one/15 group-hover:text-primary_one dark:bg-white/5 dark:text-gray-300 dark:group-hover:text-neutral-100"
     }`;
 
   // Handle loading and error states
   if (isLoading) {
     return (
-      <aside className="hidden w-64 shrink-0 flex-col rounded-3xl ds-shell-border bg-gradient-to-b from-white to-slate-50 shadow-panel dark:from-primarydarkbg dark:to-gray-900 lg:flex m-5">
+      <aside className="hidden w-60 shrink-0 flex-col rounded-3xl ds-shell-border bg-gradient-to-b from-white to-slate-50 shadow-panel dark:from-primarydarkbg dark:to-gray-900 pd:from-neutral-950 pd:via-neutral-950 pd:to-neutral-900 lg:flex m-5">
         <SimpleLoader />
       </aside>
     );
@@ -106,15 +110,15 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col overflow-hidden rounded-3xl ds-shell-border bg-gradient-to-b from-white via-white to-primary_one/10 shadow-panel dark:from-primarydarkbg dark:via-primarydarkbg dark:to-primary_one/10 lg:flex m-5">
+      <aside className="hidden w-60 shrink-0 flex-col overflow-hidden rounded-3xl ds-shell-border bg-gradient-to-b from-white via-white to-primary_one/10 shadow-panel dark:from-primarydarkbg dark:via-primarydarkbg dark:to-primary_one/10 pd:from-neutral-950 pd:via-neutral-950 pd:to-neutral-900 lg:flex m-5">
         {/* Brand */}
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
-              <Icon icon="simple-icons:ericsson" width="22" height="22" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary_one to-primary_one/60 text-[color:var(--primary-contrast)] shadow-glow">
+              <Icon icon="simple-icons:ericsson" width="19" height="19" />
             </span>
             <div className="leading-none">
-              <h1 className="text-[28px] bebas-neue-regular text-gray-900 dark:text-white">
+              <h1 className="text-[24px] bebas-neue-regular text-gray-900 dark:text-white">
                 My D<span className="text-primary_one">a</span>sh
               </h1>
               <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-gray-400 dark:text-gray-500">
@@ -129,7 +133,7 @@ export default function Sidebar() {
             <div key={group} className="mt-5 first:mt-1">
               {/* Group Title */}
               <div className="mb-1.5 flex items-center gap-2 px-2">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                <h2 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-400 dark:text-gray-500">
                   {group.replace(/-/g, " ")}
                 </h2>
                 <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
@@ -151,8 +155,8 @@ export default function Sidebar() {
                       <Icon
                         icon={navIcon(item)}
                         className={navIconTile(active)}
-                        width={20}
-                        height={20}
+                        width={18}
+                        height={18}
                       />
                       {isLoading ? <MiniLoader /> : <p className="truncate">{item.name}</p>}
                     </Link>
@@ -173,7 +177,7 @@ export default function Sidebar() {
           {user?.role === "admin" && (
             <div className="mt-5">
               <div className="mb-1.5 flex items-center gap-2 px-2">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                <h2 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-400 dark:text-gray-500">
                   Admin
                 </h2>
                 <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
@@ -189,10 +193,26 @@ export default function Sidebar() {
                 <Icon
                   icon="lucide:calendar-clock"
                   className={navIconTile(pathname === "/my-duty")}
-                  width={20}
-                  height={20}
+                  width={18}
+                  height={18}
                 />
                 <p>My Duty</p>
+              </Link>
+              <Link
+                to="/portfolio"
+                aria-current={pathname === "/portfolio" ? "page" : undefined}
+                className={navLinkClass(pathname === "/portfolio")}
+              >
+                {pathname === "/portfolio" && (
+                  <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary_one" />
+                )}
+                <Icon
+                  icon="mdi:briefcase-account"
+                  className={navIconTile(pathname === "/portfolio")}
+                  width={18}
+                  height={18}
+                />
+                <p>Portfolio</p>
               </Link>
               <Link
                 to="/admin"
@@ -205,8 +225,8 @@ export default function Sidebar() {
                 <Icon
                   icon="mdi:shield-account-outline"
                   className={navIconTile(pathname === "/admin")}
-                  width={20}
-                  height={20}
+                  width={18}
+                  height={18}
                 />
                 <p>Admin Panel</p>
               </Link>
@@ -224,7 +244,7 @@ export default function Sidebar() {
                 className="h-11 w-11 rounded-full object-cover ring-2 ring-primary_one/60"
               />
             ) : (
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-base font-bold text-white ring-2 ring-primary_one/60">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-base font-bold text-[color:var(--primary-contrast)] ring-2 ring-primary_one/60">
                 {(user?.username?.charAt(0) || "?").toUpperCase()}
               </span>
             )}
@@ -258,13 +278,13 @@ export default function Sidebar() {
               to={"/settings"}
               aria-label="Settings"
               aria-current={pathname === "/settings" ? "page" : undefined}
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                 pathname === "/settings"
-                  ? "bg-primary_one text-white"
+                  ? "bg-primary_one/15 text-primary_one dark:bg-white/10 dark:text-neutral-100"
                   : "text-gray-400 hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-400"
               }`}
             >
-              <Icon icon="mdi:cog" className="h-5 w-5" />
+              <Icon icon="mdi:cog" className="h-[18px] w-[18px]" />
             </Link>
             <LogoutButton />
           </div>
@@ -282,12 +302,12 @@ export default function Sidebar() {
       )}
       <div
         aria-hidden={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-[70] flex w-80 max-w-[85vw] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out dark:bg-gray-950 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-[70] flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out dark:bg-gray-950 pd:bg-neutral-950 lg:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
       >
         <div className="flex items-center justify-between px-4 pb-2 pt-4">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary_one to-primary_one/60 text-[color:var(--primary-contrast)] shadow-glow">
             <Icon icon="simple-icons:ericsson" width="18" height="18" />
           </span>
           <span className="text-lg font-semibold bebas-neue-regular text-gray-900 dark:text-white">
@@ -307,7 +327,7 @@ export default function Sidebar() {
           {Object.entries(groupedNavItems).map(([group, items]) => (
             <div key={group} className="mt-4 first:mt-1">
               <div className="mb-1.5 flex items-center gap-2 px-2">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                <h2 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-400 dark:text-gray-500">
                   {group.replace(/-/g, " ")}
                 </h2>
                 <span className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-700" />
@@ -329,8 +349,8 @@ export default function Sidebar() {
                       <Icon
                         icon={navIcon(item)}
                         className={navIconTile(active)}
-                        width={20}
-                        height={20}
+                        width={18}
+                        height={18}
                       />
                       <p className="truncate">{item.name}</p>
                     </Link>
@@ -350,10 +370,24 @@ export default function Sidebar() {
                 <Icon
                   icon="lucide:calendar-clock"
                   className={navIconTile(pathname === "/my-duty")}
-                  width={20}
-                  height={20}
+                  width={18}
+                  height={18}
                 />
                 <p>My Duty</p>
+              </Link>
+              <Link
+                to="/portfolio"
+                aria-current={pathname === "/portfolio" ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass(pathname === "/portfolio")}
+              >
+                <Icon
+                  icon="mdi:briefcase-account"
+                  className={navIconTile(pathname === "/portfolio")}
+                  width={18}
+                  height={18}
+                />
+                <p>Portfolio</p>
               </Link>
               <Link
                 to="/admin"
@@ -364,8 +398,8 @@ export default function Sidebar() {
                 <Icon
                   icon="mdi:shield-account-outline"
                   className={navIconTile(pathname === "/admin")}
-                  width={20}
-                  height={20}
+                  width={18}
+                  height={18}
                 />
                 <p>Admin Panel</p>
               </Link>
@@ -382,7 +416,7 @@ export default function Sidebar() {
               className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-primary_one/60"
             />
           ) : (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-sm font-bold text-white ring-2 ring-primary_one/60">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-sm font-bold text-[color:var(--primary-contrast)] ring-2 ring-primary_one/60">
               {(user?.username?.charAt(0) || "?").toUpperCase()}
             </span>
           )}
@@ -400,7 +434,7 @@ export default function Sidebar() {
             onClick={() => setMobileOpen(false)}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-primary_one/10 hover:text-primary_one"
           >
-            <Icon icon="mdi:cog" className="h-5 w-5" />
+            <Icon icon="mdi:cog" className="h-[18px] w-[18px]" />
           </Link>
           <LogoutButton />
         </div>
@@ -441,13 +475,13 @@ export default function Sidebar() {
                   <Link
                     to={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-w-[64px] flex-col items-center rounded-xl px-3 py-1.5 transition-all duration-200 ${
+                    className={`flex min-w-[56px] flex-col items-center rounded-xl px-3 py-1.5 transition-all duration-200 ${
                       active
                         ? "bg-primary_one/15 text-primary_one dark:bg-primary_one/20"
                         : "text-gray-500 hover:text-primary_one dark:text-gray-400"
                     }`}
                   >
-                    <Icon icon={navIcon(item)} className="h-6 w-6" />
+                    <Icon icon={navIcon(item)} className="h-5 w-5" />
                     <span className="mt-0.5 text-[11px] font-medium">{item.name}</span>
                   </Link>
                 </li>

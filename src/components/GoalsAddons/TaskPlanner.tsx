@@ -11,7 +11,11 @@ import { ListSkeleton } from "../Ui/Loader/Skeletons";
 import TaskProgressCard from "./TaskProgressCard";
 import TaskItemCard from "./TaskItemCard";
 import PendingTaskCard from "./PendingTaskCard";
-import { getAppTodayISO, getTaskAppDateISO } from "../../utils/dateUtils";
+import {
+  getAppTodayISO,
+  getDaysLeft,
+  getTaskAppDateISO,
+} from "../../utils/dateUtils";
 
 interface TaskPlannerProps {
   title?: string;
@@ -233,6 +237,24 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
   }, [allTasks, userId, todayISO]);
 
   const activeTasks = tasksByPeriod[activePeriod];
+  // Retention policy (FE visibility): completed tasks leave the active
+  // list immediately and stay in Completed History for 7 days. Server
+  // cleanup deletes them from the DB after 10 days (grace period).
+  // Legacy completions without completedAt stay visible (never hidden).
+  const pendingActiveTasks = useMemo(
+    () => activeTasks.filter((t) => !t.isCompleted),
+    [activeTasks],
+  );
+  const recentCompletedTasks = useMemo(
+    () =>
+      activeTasks.filter((t) => {
+        if (!t.isCompleted) return false;
+        if (!t.completedAt) return true;
+        const days = getDaysLeft(t.completedAt);
+        return days === null || days >= -7;
+      }),
+    [activeTasks],
+  );
   const activeStats = countsByPeriod[activePeriod];
   const activePeriodMeta = isPendingView
     ? PENDING_META
@@ -762,7 +784,7 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
             <button
               type="submit"
               disabled={createMutation.isPending || !newTaskTitle.trim()}
-              className="flex-1 sm:flex-initial px-4 py-2.5 text-sm font-medium rounded-lg bg-primary_one text-white hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="flex-1 sm:flex-initial px-4 py-2.5 text-sm font-medium rounded-lg bg-primary_one text-[color:var(--primary-contrast)] hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Icon icon="mdi:plus" width={18} />
               <span>{createMutation.isPending ? "Adding..." : "Add task"}</span>
@@ -817,7 +839,7 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
             ))}
           </div>
         )
-      ) : activeTasks.length === 0 ? (
+      ) : pendingActiveTasks.length === 0 && recentCompletedTasks.length === 0 ? (
         <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/30 py-12 px-6 text-center">
           <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center text-slate-400 dark:text-gray-500 mb-3">
             <Icon icon="mdi:clipboard-check-outline" width={26} />
@@ -833,11 +855,11 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
       ) : (
         <Reorder.Group
           axis="y"
-          values={activeTasks}
+          values={pendingActiveTasks}
           onReorder={handleReorder}
           className="space-y-2.5"
         >
-          {activeTasks.map((task) => (
+          {pendingActiveTasks.map((task) => (
             <TaskItemCard
               key={task.id}
               task={task}
@@ -850,6 +872,43 @@ const TaskPlanner: React.FC<TaskPlannerProps> = ({ storageKey }) => {
             />
           ))}
         </Reorder.Group>
+      )}
+
+      {/* Completed History — visible for 7 days after completion;
+          server cleanup permanently removes records after 10 days. */}
+      {!isPendingView && recentCompletedTasks.length > 0 && (
+        <section aria-label="Completed history" className="space-y-2.5">
+          <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            <Icon icon="mdi:history" className="text-base" />
+            Completed history
+            <span className="font-medium normal-case tracking-normal">
+              (last 7 days — older completions are cleaned up automatically
+              after 10 days)
+            </span>
+          </h2>
+          {/* TaskItemCard renders a Reorder.Item, so history needs its own
+              Group (no-op reorder: history order is by completion date,
+              not user-arranged). */}
+          <Reorder.Group
+            axis="y"
+            values={recentCompletedTasks}
+            onReorder={() => {}}
+            className="space-y-2.5 opacity-80"
+          >
+            {recentCompletedTasks.map((task) => (
+              <TaskItemCard
+                key={task.id}
+                task={task}
+                isBusy={createMutation.isPending}
+                onToggleComplete={handleToggleComplete}
+                onToggleImportant={handleToggleImportant}
+                onUpdateTask={handleUpdateTask}
+                onDeleteTask={handleDeleteTask}
+                onDragEndPersist={handleDragEndPersist}
+              />
+            ))}
+          </Reorder.Group>
+        </section>
       )}
     </div>
   );

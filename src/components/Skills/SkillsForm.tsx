@@ -211,7 +211,7 @@ const SkillForm: React.FC<SkillFormProps> = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-3 bg-gradient-to-r from-primary_one to-primary_one text-white rounded-xl hover:shadow-lg transition-all flex items-center gap-2"
+              className="px-6 py-3 bg-gradient-to-r from-primary_one to-primary_one text-[color:var(--primary-contrast)] rounded-xl hover:shadow-lg transition-all flex items-center gap-2"
             >
               <Icon icon="mdi:check" className="text-xl" />
               {initialValues._id ? "Update Skill" : "Add Skill"}

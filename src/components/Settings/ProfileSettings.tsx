@@ -194,7 +194,7 @@ const ProfileSettings: React.FC = () => {
                 className="h-20 w-20 rounded-full object-cover ring-2 ring-primary_one/50"
               />
             ) : (
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-2xl font-bold text-white ring-2 ring-primary_one/50">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary_one to-primary_one/60 text-2xl font-bold text-[color:var(--primary-contrast)] ring-2 ring-primary_one/50">
                 {initial}
               </span>
             )}
@@ -203,7 +203,7 @@ const ProfileSettings: React.FC = () => {
               onClick={() => fileInputRef.current?.click()}
               aria-label="Change profile photo"
               title="Change profile photo (JPG, PNG or WebP, max 5 MB)"
-              className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary_one text-white shadow transition hover:opacity-90"
+              className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary_one text-[color:var(--primary-contrast)] shadow transition hover:opacity-90"
             >
               <Icon icon="mdi:camera-outline" />
             </button>
@@ -281,7 +281,7 @@ const ProfileSettings: React.FC = () => {
                     className="h-full w-full object-cover"
                   />
                   {selected && (
-                    <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary_one text-white shadow">
+                    <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary_one text-[color:var(--primary-contrast)] shadow">
                       <Icon icon="mdi:check-bold" className="text-xs" />
                     </span>
                   )}

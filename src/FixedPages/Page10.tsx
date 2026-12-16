@@ -280,7 +280,7 @@ const Experience: React.FC = () => {
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-primary_one px-5 py-3 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-primary_one px-5 py-3 text-sm font-semibold text-[color:var(--primary-contrast)] shadow-sm transition-shadow hover:shadow-md sm:self-auto"
             onClick={() => openModal()}
           >
             <Icon icon="mdi:plus" className="text-lg" />
@@ -292,7 +292,7 @@ const Experience: React.FC = () => {
         {stats.total > 0 && (
           <div className="overflow-hidden rounded-3xl border border-primary_one/30 bg-gradient-to-br from-primary_one/15 via-white to-primary_one/5 p-5 shadow-sm dark:from-primary_one/20 dark:via-gray-900 dark:to-primary_one/10 sm:p-6">
             <div className="flex flex-wrap items-center gap-5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary_one text-white shadow-sm">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary_one text-[color:var(--primary-contrast)] shadow-sm">
                 <Icon icon="mdi:account-tie-outline" className="text-3xl" />
               </span>
               <div className="min-w-0 flex-1">
@@ -411,7 +411,7 @@ const Experience: React.FC = () => {
                     aria-pressed={active}
                     className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-primary_one text-white shadow-sm"
+                        ? "bg-primary_one text-[color:var(--primary-contrast)] shadow-sm"
                         : "text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
                     }`}
                   >
@@ -448,7 +448,7 @@ const Experience: React.FC = () => {
             </p>
             <button
               onClick={() => openModal()}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary_one px-5 py-2.5 text-sm font-semibold text-white transition-shadow hover:shadow-md"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary_one px-5 py-2.5 text-sm font-semibold text-[color:var(--primary-contrast)] transition-shadow hover:shadow-md"
             >
               <Icon icon="mdi:plus" className="text-lg" />
               Add Experience

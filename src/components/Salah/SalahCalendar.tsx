@@ -34,13 +34,13 @@ const CATEGORY_LABEL: Record<DayCategory, string> = {
 const miniCellClass = (category: DayCategory): string => {
   switch (category) {
     case "complete":
-      return "bg-neutral-900 font-bold text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-300";
+      return "bg-emerald-500 font-bold text-white hover:bg-emerald-600 pd:bg-neutral-100 pd:text-neutral-950 pd:hover:bg-neutral-300";
     case "partial":
       return "bg-neutral-200 font-semibold text-neutral-900 hover:bg-neutral-300 dark:bg-neutral-900/60 dark:text-neutral-200 dark:hover:bg-neutral-900";
     case "missed":
       return "bg-neutral-500 font-bold text-white hover:bg-neutral-600";
     case "mixed":
-      return "bg-gradient-to-br from-neutral-200 to-neutral-500 font-bold text-neutral-950 hover:opacity-90";
+      return "bg-gradient-to-br from-emerald-400 to-red-400 font-bold text-white hover:opacity-90 pd:from-neutral-200 pd:to-neutral-500 pd:text-neutral-950";
     default:
       return "text-gray-500 hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-400";
   }
@@ -56,7 +56,7 @@ const detailCellClass = (category: DayCategory): string => {
     case "missed":
       return "border-neutral-300 bg-neutral-50 dark:border-neutral-500/40 dark:bg-neutral-950/30";
     case "mixed":
-      return "border-neutral-300 bg-gradient-to-br from-neutral-100 to-neutral-300 dark:border-neutral-500/40 dark:from-neutral-800/60 dark:to-neutral-950/60";
+      return "border-orange-300 bg-gradient-to-br from-emerald-50 to-red-50 dark:border-orange-500/40 dark:from-emerald-950/30 dark:to-red-950/30 pd:border-neutral-700 pd:from-neutral-800 pd:to-neutral-950";
     default:
       return "border-gray-100 dark:border-gray-800";
   }
@@ -208,7 +208,7 @@ const Legend: React.FC = () => {
     { swatch: "bg-neutral-500", label: "All 5 prayed" },
     { swatch: "bg-neutral-200 dark:bg-neutral-900/60", label: "Partially prayed" },
     { swatch: "bg-neutral-500", label: "Missed prayer(s)" },
-    { swatch: "bg-gradient-to-br from-neutral-200 to-neutral-500", label: "Prayed + missed" },
+    { swatch: "bg-gradient-to-br from-emerald-400 to-red-400", label: "Prayed + missed" },
     { swatch: "bg-gray-200 dark:bg-gray-700", label: "No record" },
   ];
   return (
@@ -378,7 +378,7 @@ const SalahCalendar: React.FC<SalahCalendarProps> = ({
             <button
               type="button"
               onClick={() => setYear(currentYear)}
-              className="rounded-xl bg-primary_one px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              className="rounded-xl bg-primary_one px-3 py-2 text-sm font-semibold text-[color:var(--primary-contrast)] transition hover:opacity-90"
             >
               This year
             </button>

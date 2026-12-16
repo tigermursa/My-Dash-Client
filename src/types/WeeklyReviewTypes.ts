@@ -4,6 +4,8 @@ export interface WeeklyReviewRecord {
   improve: string;
   focusNext: string;
   goalTaskIds: string[];
+  /** Titles/status captured at save time — survive retention cleanup. */
+  goalSnapshots: Array<{ taskId: string; text: string; isCompleted: boolean }>;
 }
 
 export interface GoalCandidate {

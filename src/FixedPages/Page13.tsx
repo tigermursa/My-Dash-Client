@@ -163,7 +163,7 @@ const Dates = () => {
         <motion.button
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 bg-primary_one text-white font-medium rounded-xl shadow-sm hover:bg-primary_one/90 transition-colors"
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 bg-primary_one text-[color:var(--primary-contrast)] font-medium rounded-xl shadow-sm hover:bg-primary_one/90 transition-colors"
           onClick={() => openModal()}
         >
           <Icon icon="mdi:plus" className="text-xl" />
@@ -194,7 +194,7 @@ const Dates = () => {
                   onClick={() => setFilterTab(tab.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                     filterTab === tab.id
-                      ? "bg-primary_one text-white shadow-sm"
+                      ? "bg-primary_one text-[color:var(--primary-contrast)] shadow-sm"
                       : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60"
                   }`}
                 >
@@ -251,7 +251,7 @@ const Dates = () => {
                 <button
                   type="button"
                   onClick={() => openModal()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-primary_one text-white rounded-xl hover:bg-primary_one/90 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-primary_one text-[color:var(--primary-contrast)] rounded-xl hover:bg-primary_one/90 transition-colors"
                 >
                   <Icon icon="mdi:plus" className="text-base" />
                   Add Date

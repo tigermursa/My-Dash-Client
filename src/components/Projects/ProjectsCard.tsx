@@ -70,7 +70,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary_one/10 text-primary_one hover:bg-primary_one hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary_one/10 text-primary_one hover:bg-primary_one hover:text-[color:var(--primary-contrast)] transition-colors"
         >
           <Icon icon={link.icon} className="text-base" />
           {link.label}

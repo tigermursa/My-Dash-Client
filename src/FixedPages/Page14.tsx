@@ -226,7 +226,7 @@ const Page14 = () => {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={openCreate}
-            className="flex items-center gap-2 px-5 py-2.5 bg-primary_one text-white rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-primary_one/20"
+            className="flex items-center gap-2 px-5 py-2.5 bg-primary_one text-[color:var(--primary-contrast)] rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-primary_one/20"
           >
             <Icon icon="mdi:plus" className="text-xl" />
             New Idea
@@ -251,7 +251,7 @@ const Page14 = () => {
                 onClick={() => setView("active")}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 ${
                   view === "active"
-                    ? "bg-primary_one text-white shadow"
+                    ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                     : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                 }`}
               >
@@ -262,7 +262,7 @@ const Page14 = () => {
                 onClick={() => setPinnedOnly((v) => !v)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 ${
                   pinnedOnly
-                    ? "bg-primary_one text-white shadow"
+                    ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                     : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                 }`}
               >
@@ -273,7 +273,7 @@ const Page14 = () => {
                 onClick={() => setView("archived")}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 ${
                   view === "archived"
-                    ? "bg-primary_one text-white shadow"
+                    ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                     : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                 }`}
               >
@@ -302,7 +302,7 @@ const Page14 = () => {
                     onClick={() => setCategoryFilter("all")}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       categoryFilter === "all"
-                        ? "bg-primary_one text-white shadow"
+                        ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                         : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                     }`}
                   >
@@ -314,7 +314,7 @@ const Page14 = () => {
                       onClick={() => setCategoryFilter(c)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                         categoryFilter === c
-                          ? "bg-primary_one text-white shadow"
+                          ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                           : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                       }`}
                     >
@@ -349,7 +349,7 @@ const Page14 = () => {
                 </p>
                 <button
                   onClick={openCreate}
-                  className="mt-4 px-5 py-2.5 rounded-xl bg-primary_one text-white font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
+                  className="mt-4 px-5 py-2.5 rounded-xl bg-primary_one text-[color:var(--primary-contrast)] font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
                 >
                   <Icon icon="mdi:plus" /> New Idea
                 </button>

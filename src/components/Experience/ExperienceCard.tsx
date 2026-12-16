@@ -127,7 +127,7 @@ const ExperienceCard: React.FC<ExperienceCardProps> = ({
         <div
           className={`hidden h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl ring-1 sm:flex ${
             isCurrentCompany
-              ? "bg-primary_one text-white shadow-sm ring-primary_one"
+              ? "bg-primary_one text-[color:var(--primary-contrast)] shadow-sm ring-primary_one"
               : "bg-primary_one/10 text-primary_one ring-primary_one/20"
           }`}
         >

@@ -414,7 +414,7 @@ const DrawingBoard: React.FC<DrawingBoardProps> = ({ value, onChange }) => {
   const btnClass = (active: boolean) =>
     `rounded-lg p-2 transition ${
       active
-        ? "bg-primary_one text-white shadow-sm"
+        ? "bg-primary_one text-[color:var(--primary-contrast)] shadow-sm"
         : "text-gray-600 hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-300"
     }`;
 

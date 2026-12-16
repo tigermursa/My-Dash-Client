@@ -96,7 +96,7 @@ export default function AdminDashboard() {
         <button
           type="button"
           onClick={() => refetch()}
-          className="px-4 py-2 rounded-xl bg-primary_one text-white text-sm font-medium"
+          className="px-4 py-2 rounded-xl bg-primary_one text-[color:var(--primary-contrast)] text-sm font-medium"
         >
           Retry
         </button>
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
               activeTab === tab.id
-                ? "bg-primary_one text-white shadow-sm"
+                ? "bg-primary_one text-[color:var(--primary-contrast)] shadow-sm"
                 : "text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-gray-800"
             }`}
           >

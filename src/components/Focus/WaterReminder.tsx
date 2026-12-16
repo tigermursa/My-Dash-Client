@@ -126,7 +126,7 @@ const WaterReminder: React.FC = () => {
               onClick={() => updateWater({ intervalMinutes: preset.minutes })}
               className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${
                 water.intervalMinutes === preset.minutes
-                  ? "bg-primary_one text-white border-transparent shadow-glow"
+                  ? "bg-primary_one text-[color:var(--primary-contrast)] border-transparent shadow-glow"
                   : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:border-primary_one hover:text-primary_one"
               }`}
             >

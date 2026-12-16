@@ -34,7 +34,7 @@ const About = () => {
             aria-hidden
             className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-primary_one/10 blur-3xl"
           />
-          <span className="relative mx-auto flex h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem] items-center justify-center rounded-3xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
+          <span className="relative mx-auto flex h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem] items-center justify-center rounded-3xl bg-gradient-to-br from-primary_one to-primary_one/60 text-[color:var(--primary-contrast)] shadow-glow">
             <Icon icon="simple-icons:ericsson" className="text-3xl sm:text-4xl" />
           </span>
           <motion.h1
@@ -42,7 +42,7 @@ const About = () => {
             className="relative flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-3xl sm:text-5xl font-extrabold tracking-wide text-primary_one mt-5"
           >
             {APP_NAME}
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary_one px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm sm:text-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary_one px-3 py-1 text-xs font-bold uppercase tracking-wider text-[color:var(--primary-contrast)] shadow-sm sm:text-sm">
               <Icon icon="mdi:tag-outline" className="text-sm" />
               {APP_VERSION_LABEL}
             </span>
@@ -105,7 +105,7 @@ const About = () => {
           </h2>
 
           <div className="flex items-center gap-4 pb-5 mb-5 border-b border-gray-100 dark:border-gray-700">
-            <span className="w-12 h-12 rounded-full bg-gradient-to-br from-primary_one to-primary_one/70 text-white flex items-center justify-center shrink-0">
+            <span className="w-12 h-12 rounded-full bg-gradient-to-br from-primary_one to-primary_one/70 text-[color:var(--primary-contrast)] flex items-center justify-center shrink-0">
               <Icon icon="mdi:account" className="text-2xl" />
             </span>
             <div className="min-w-0">
@@ -122,7 +122,7 @@ const About = () => {
               whileHover={{ y: -2 }}
               className="flex items-center gap-3 p-4 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-primary_one/60 hover:bg-primary_one/5 transition-all group"
             >
-              <span className="w-10 h-10 rounded-xl bg-primary_one/10 text-primary_one flex items-center justify-center shrink-0 group-hover:bg-primary_one group-hover:text-white transition-colors">
+              <span className="w-10 h-10 rounded-xl bg-primary_one/10 text-primary_one flex items-center justify-center shrink-0 group-hover:bg-primary_one group-hover:text-[color:var(--primary-contrast)] transition-colors">
                 <Icon icon="mdi:email-outline" className="text-xl" />
               </span>
               <span className="min-w-0">
@@ -140,7 +140,7 @@ const About = () => {
               whileHover={{ y: -2 }}
               className="flex items-center gap-3 p-4 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-primary_one/60 hover:bg-primary_one/5 transition-all group"
             >
-              <span className="w-10 h-10 rounded-xl bg-primary_one/10 text-primary_one flex items-center justify-center shrink-0 group-hover:bg-primary_one group-hover:text-white transition-colors">
+              <span className="w-10 h-10 rounded-xl bg-primary_one/10 text-primary_one flex items-center justify-center shrink-0 group-hover:bg-primary_one group-hover:text-[color:var(--primary-contrast)] transition-colors">
                 <Icon icon="mdi:web" className="text-xl" />
               </span>
               <span className="min-w-0 flex-1">

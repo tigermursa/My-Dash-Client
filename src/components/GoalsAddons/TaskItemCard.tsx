@@ -152,7 +152,7 @@ const TaskItemCard: React.FC<TaskItemCardProps> = ({
                 type="button"
                 onClick={saveEditing}
                 disabled={isBusy || !editTitle.trim()}
-                className="px-3 py-1 text-xs font-medium rounded-md bg-primary_one text-white hover:opacity-90 disabled:opacity-50 transition-opacity"
+                className="px-3 py-1 text-xs font-medium rounded-md bg-primary_one text-[color:var(--primary-contrast)] hover:opacity-90 disabled:opacity-50 transition-opacity"
               >
                 Save
               </button>

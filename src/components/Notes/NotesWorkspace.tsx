@@ -509,7 +509,7 @@ const NotesWorkspace: React.FC = () => {
                 onClick={() => setFilter(value)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   filter === value
-                    ? "bg-primary_one text-white"
+                    ? "bg-primary_one text-[color:var(--primary-contrast)]"
                     : "bg-gray-100 text-gray-600 hover:bg-primary_one/10 hover:text-primary_one dark:bg-gray-800 dark:text-gray-300"
                 }`}
               >
@@ -770,7 +770,7 @@ const NotesWorkspace: React.FC = () => {
                 onClick={() => patchDraft({ pinned: !draft.pinned })}
                 className={`rounded-lg p-2 transition ${
                   draft.pinned
-                    ? "bg-primary_one text-white"
+                    ? "bg-primary_one text-[color:var(--primary-contrast)]"
                     : "text-gray-500 hover:bg-primary_one/10 hover:text-primary_one dark:text-gray-300"
                 }`}
               >
@@ -848,7 +848,7 @@ const NotesWorkspace: React.FC = () => {
               >
                 <Icon icon="mdi:pen-draw" /> Drawing
                 {draft.drawing.elements.length > 0 && (
-                  <span className="rounded-full bg-primary_one px-1.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-primary_one px-1.5 text-[10px] font-bold text-[color:var(--primary-contrast)]">
                     {draft.drawing.elements.length}
                   </span>
                 )}

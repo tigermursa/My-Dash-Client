@@ -199,7 +199,7 @@ export default function AuthForm({ type }: AuthFormProps) {
           </div>
           <button
             type="submit"
-            className="w-full py-2 px-4 bg-primary_one hover:bg-neutral-700 text-white font-semibold rounded-md focus:outline-none focus:ring-2 focus:ring-primary_one focus:ring-offset-2 focus:ring-offset-gray-800"
+            className="w-full py-2 px-4 bg-primary_one hover:bg-neutral-700 text-[color:var(--primary-contrast)] font-semibold rounded-md focus:outline-none focus:ring-2 focus:ring-primary_one focus:ring-offset-2 focus:ring-offset-gray-800"
             disabled={loading}
           >
             {loading
@@ -213,7 +213,7 @@ export default function AuthForm({ type }: AuthFormProps) {
               type="button"
               onClick={handleDemoLogin}
               disabled={loading}
-              className="w-full py-2 px-4 bg-transparent border border-primary_one text-primary_one hover:bg-primary_one hover:text-white font-semibold rounded-md transition-colors disabled:opacity-50"
+              className="w-full py-2 px-4 bg-transparent border border-primary_one text-primary_one hover:bg-primary_one hover:text-[color:var(--primary-contrast)] font-semibold rounded-md transition-colors disabled:opacity-50"
             >
               Try Demo Account
             </button>

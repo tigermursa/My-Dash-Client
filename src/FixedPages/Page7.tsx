@@ -363,7 +363,7 @@ const Skills = () => {
               onClick={() => setView("dashboard")}
               className={`px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2 ${
                 view === "dashboard"
-                  ? "bg-primary_one text-white shadow-lg shadow-primary_one/25"
+                  ? "bg-primary_one text-[color:var(--primary-contrast)] shadow-lg shadow-primary_one/25"
                   : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-primary_one/60"
               }`}
             >
@@ -374,7 +374,7 @@ const Skills = () => {
               onClick={() => setView("roadmap")}
               className={`px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2 ${
                 view === "roadmap"
-                  ? "bg-gradient-to-r from-primary_one to-primary_one text-white shadow-lg shadow-primary_one/30"
+                  ? "bg-gradient-to-r from-primary_one to-primary_one text-[color:var(--primary-contrast)] shadow-lg shadow-primary_one/30"
                   : "bg-gradient-to-r from-primary_one/15 to-primary_one/15 text-primary_one border border-primary_one/40 hover:shadow-lg hover:shadow-primary_one/20"
               }`}
             >
@@ -430,7 +430,7 @@ const Skills = () => {
                 </h2>
                 <button
                   onClick={() => openCreate("up-next")}
-                  className="bg-primary_one hover:opacity-90 text-white px-4 py-2 rounded-lg transition-all flex items-center gap-2"
+                  className="bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] px-4 py-2 rounded-lg transition-all flex items-center gap-2"
                 >
                   <Icon icon="mdi:plus" className="text-lg" />
                   Add Goal
@@ -490,7 +490,7 @@ const Skills = () => {
                   </h2>
                   <button
                     onClick={() => openCreate("my-skills")}
-                    className="bg-primary_one hover:opacity-90 text-white px-3 py-1.5 rounded-lg text-sm transition-all flex items-center gap-1"
+                    className="bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] px-3 py-1.5 rounded-lg text-sm transition-all flex items-center gap-1"
                   >
                     <Icon icon="mdi:plus" />
                     Add Skill
@@ -531,7 +531,7 @@ const Skills = () => {
                   </h2>
                   <button
                     onClick={() => openCreate("up-next")}
-                    className="bg-primary_one hover:opacity-90 text-white px-3 py-1.5 rounded-lg text-sm transition-all flex items-center gap-1"
+                    className="bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] px-3 py-1.5 rounded-lg text-sm transition-all flex items-center gap-1"
                   >
                     <Icon icon="mdi:plus" />
                     Add Goal

@@ -66,7 +66,7 @@ const PendingTaskCard: React.FC<PendingTaskCardProps> = ({
             type="button"
             onClick={() => onAddToToday(task)}
             disabled={isBusy}
-            className="px-3 py-2 text-xs font-medium rounded-lg bg-primary_one text-white hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-1.5 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
+            className="px-3 py-2 text-xs font-medium rounded-lg bg-primary_one text-[color:var(--primary-contrast)] hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-1.5 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary_one"
           >
             <Icon icon="mdi:calendar-plus-outline" width={15} />
             <span>Add to Today&apos;s Todo</span>

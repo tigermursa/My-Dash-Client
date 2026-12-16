@@ -221,7 +221,7 @@ const JobTracker: React.FC = () => {
               setEditingJob(null);
               setIsModalOpen(true);
             }}
-            className="bg-primary_one hover:opacity-90 text-white px-4 py-2 rounded-lg transition-all flex items-center gap-2"
+            className="bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] px-4 py-2 rounded-lg transition-all flex items-center gap-2"
           >
             <Icon icon="mdi:plus" className="text-xl" />
             Add Application
@@ -296,7 +296,7 @@ const JobTracker: React.FC = () => {
                     onClick={() => setStatusFilter(s.value)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                       statusFilter === s.value
-                        ? "bg-primary_one text-white shadow"
+                        ? "bg-primary_one text-[color:var(--primary-contrast)] shadow"
                         : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary_one/60"
                     }`}
                   >
@@ -430,7 +430,7 @@ const JobTracker: React.FC = () => {
                       setViewingJob(null);
                       setIsModalOpen(true);
                     }}
-                    className="px-4 py-2 rounded-xl bg-primary_one hover:opacity-90 text-white font-medium transition-opacity flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-primary_one hover:opacity-90 text-[color:var(--primary-contrast)] font-medium transition-opacity flex items-center gap-1.5"
                   >
                     <Icon icon="mdi:pencil" /> Edit
                   </button>

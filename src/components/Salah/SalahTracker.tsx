@@ -20,16 +20,16 @@ const STATUS_META: Record<
 > = {
   prayed: {
     label: "Prayed",
-    pill: "bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-950",
-    // Strongest monochrome step (prayed = darkest tile / lightest in dark).
-    card: "border-neutral-400 bg-neutral-100 shadow-sm dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-50",
-    tile: "bg-gradient-to-br from-neutral-800 to-neutral-950 text-white",
+    pill: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 pd:bg-neutral-100 pd:text-neutral-950",
+    // White/light completion state in both themes (dark text on light card).
+    card: "border-emerald-300 bg-white shadow-sm dark:border-emerald-500/50 dark:bg-slate-100 dark:text-gray-900 pd:border-neutral-600 pd:bg-neutral-900 pd:text-neutral-50",
+    tile: "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-glow pd:from-neutral-100 pd:to-neutral-300 pd:text-neutral-950",
   },
   missed: {
     label: "Missed",
-    pill: "bg-neutral-500/15 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-    card: "border-neutral-300 bg-neutral-50 shadow-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300",
-    tile: "bg-gradient-to-br from-neutral-300 to-neutral-500 text-neutral-950",
+    pill: "bg-red-500/15 text-red-700 dark:bg-red-900/40 dark:text-red-300 pd:bg-neutral-800 pd:text-neutral-300",
+    card: "border-red-300 bg-red-50 shadow-sm dark:border-red-500/50 dark:bg-red-950/40 pd:border-neutral-700 pd:bg-neutral-950 pd:text-neutral-300",
+    tile: "bg-gradient-to-br from-red-400 to-red-600 text-white shadow-glow pd:from-neutral-500 pd:to-neutral-700 pd:text-white",
   },
   not_marked: {
     label: "Not marked",
@@ -103,11 +103,11 @@ const SalahTracker: React.FC = () => {
     `flex min-h-11 touch-manipulation items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[0.94] ${
       active
         ? kind === "prayed"
-          ? "bg-neutral-900 text-white shadow-md ring-2 ring-neutral-300 dark:bg-neutral-100 dark:text-neutral-950"
-          : "bg-neutral-500 text-white shadow-md ring-2 ring-neutral-300 dark:bg-neutral-600"
+          ? "bg-emerald-500 text-white shadow-md ring-2 ring-emerald-300 pd:bg-neutral-100 pd:text-neutral-950"
+          : "bg-red-500 text-white shadow-md ring-2 ring-red-300 pd:bg-neutral-600 pd:text-white"
         : kind === "prayed"
-          ? "text-neutral-700 hover:bg-neutral-500/15 active:bg-neutral-500/25 dark:text-neutral-300"
-          : "text-neutral-600 hover:bg-neutral-500/15 active:bg-neutral-500/25 dark:text-neutral-300"
+          ? "text-emerald-700 hover:bg-emerald-500/15 active:bg-emerald-500/25 dark:text-emerald-300"
+          : "text-red-600 hover:bg-red-500/15 active:bg-red-500/25 dark:text-red-300"
     }`;
 
   const navBtn =
@@ -134,7 +134,7 @@ const SalahTracker: React.FC = () => {
         {/* ---------- Hero: title, date nav, See All ---------- */}
         <div className="ds-shell-border relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary_one/15 via-white to-neutral-500/10 p-5 shadow-panel dark:from-primary_one/20 dark:via-gray-900 dark:to-neutral-950/30 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary_one to-primary_one/60 text-white shadow-glow">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary_one to-primary_one/60 text-[color:var(--primary-contrast)] shadow-glow">
               <Icon icon="mdi:mosque" className="text-2xl" />
             </span>
             <div className="min-w-0 flex-1">
@@ -149,7 +149,7 @@ const SalahTracker: React.FC = () => {
             <button
               type="button"
               onClick={() => setView("calendar")}
-              className="flex items-center gap-2 rounded-full bg-primary_one px-4 py-2.5 text-sm font-bold text-white shadow-glow transition hover:opacity-90 active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-full bg-primary_one px-4 py-2.5 text-sm font-bold text-[color:var(--primary-contrast)] shadow-glow transition hover:opacity-90 active:scale-[0.97]"
               title="Open the yearly calendar overview"
             >
               <Icon icon="mdi:calendar-month-outline" className="text-lg" />
@@ -190,7 +190,7 @@ const SalahTracker: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDate(today)}
-                className="rounded-xl bg-primary_one px-3.5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                className="rounded-xl bg-primary_one px-3.5 py-2 text-sm font-semibold text-[color:var(--primary-contrast)] transition hover:opacity-90"
               >
                 Today
               </button>
@@ -211,7 +211,7 @@ const SalahTracker: React.FC = () => {
                 <circle
                   cx="42" cy="42" r={R} fill="none" strokeWidth="8"
                   strokeLinecap="round"
-                  className="stroke-neutral-900 dark:stroke-neutral-100 transition-[stroke-dashoffset] duration-500 ease-out"
+                  className="stroke-emerald-500 pd:stroke-neutral-100 transition-[stroke-dashoffset] duration-500 ease-out"
                   strokeDasharray={CIRC}
                   strokeDashoffset={CIRC - (CIRC * counts.prayed) / 5}
                 />
@@ -264,11 +264,11 @@ const SalahTracker: React.FC = () => {
             aria-label="Daily prayer completion"
           >
             <div
-              className="bg-neutral-900 dark:bg-neutral-100 transition-all duration-500"
+              className="bg-emerald-500 pd:bg-neutral-100 transition-all duration-500"
               style={{ width: `${(counts.prayed / 5) * 100}%` }}
             />
             <div
-              className="bg-neutral-400 transition-all duration-500"
+              className="bg-red-500 pd:bg-neutral-500 transition-all duration-500"
               style={{ width: `${(counts.missed / 5) * 100}%` }}
             />
           </div>

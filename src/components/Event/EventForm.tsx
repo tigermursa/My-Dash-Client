@@ -112,7 +112,7 @@ const EventForm: React.FC<DateEventFormProps> = ({
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               type="submit"
-              className="px-6 py-2 bg-primary_one text-white rounded-lg hover:bg-primary_one/90 transition-colors"
+              className="px-6 py-2 bg-primary_one text-[color:var(--primary-contrast)] rounded-lg hover:bg-primary_one/90 transition-colors"
             >
               {initialValues._id ? "Update" : "Add Date"}
             </motion.button>

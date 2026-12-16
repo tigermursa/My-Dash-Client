@@ -470,13 +470,13 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
                 />
                 <ReferenceLine
                   y={session.dailyTargetMinutes}
-                  stroke="#8a8a8a"
+                  stroke="#f59e0b"
                   strokeDasharray="6 3"
                   label={{
                     value: `Target ${formatMinutes(session.dailyTargetMinutes)}`,
                     position: "insideTopRight",
                     fontSize: 11,
-                    fill: "#8a8a8a",
+                    fill: "#f59e0b",
                   }}
                 />
                 <Bar
@@ -495,10 +495,12 @@ const SessionDetail: React.FC<{ session: ScreenTimeSession }> = ({ session }) =>
                         point.minutes === null
                           ? "transparent"
                           : point.minutes > session.dailyTargetMinutes
-                            ? "#8a8a8a"
-                            : theme === "dark"
+                            ? theme === "pure-dark"
+                              ? "#8a8a8a"
+                              : "#f59e0b"
+                            : theme === "pure-dark"
                               ? "#fafafa"
-                              : "#171717"
+                              : "#10b981"
                       }
                     />
                   ))}
@@ -695,7 +697,7 @@ const ScreenTimePage: React.FC = () => {
                   onClick={() => setDuration(d)}
                   className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm font-bold transition active:scale-[0.97] ${
                     duration === d
-                      ? "border-primary_one bg-primary_one text-white shadow-sm"
+                      ? "border-primary_one bg-primary_one text-[color:var(--primary-contrast)] shadow-sm"
                       : "border-gray-200 text-gray-700 hover:border-primary_one/50 dark:border-white/10 dark:text-gray-200"
                   }`}
                 >

@@ -1,7 +1,7 @@
 {
   "name": "my-dash",
   "private": true,
-  "version": "2.0.8",
+  "version": "2.0.16",
   "description": "MY DASH personal dashboard (web + Ubuntu desktop)",
   "author": "MY DASH",
   "homepage": "https://my-dash-ten.vercel.app",
